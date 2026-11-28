@@ -12,6 +12,7 @@ from .api.routes.denoise import router as denoise_router
 from .api.routes.health import router as health_router
 from .api.routes.images import router as images_router
 from .api.routes.jobs import router as jobs_router
+from .api.routes.vision import router as vision_router
 from .config import Settings, get_settings
 from .errors import ApiError, api_error_handler, validation_error_handler
 from .jobs import JobRegistry
@@ -64,6 +65,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     api.include_router(images_router)
     api.include_router(codecs_router)
     api.include_router(denoise_router)
+    api.include_router(vision_router)
     api.include_router(jobs_router)
     app.include_router(api)
     return app
