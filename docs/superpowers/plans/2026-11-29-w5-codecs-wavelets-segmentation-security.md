@@ -109,7 +109,7 @@ docs/plans/README.md
 
 **Files:** `docs/PROGRESS.md`, `docs/plans/README.md`, this plan.
 
-- [ ] **Step 1: Verify baseline**
+- [x] **Step 1: Verify baseline**
 
 ```sh
 git pull
@@ -120,7 +120,7 @@ PNPM_CONFIG_PM_ON_FAIL=ignore pnpm test:api
 
 Expected: 117 ip tests, 3 web tests, 246 i18n keys, 18 API tests.
 
-- [ ] **Step 2: Correct the W5 row**
+- [x] **Step 2: Correct the W5 row**
 
 In `docs/PROGRESS.md` replace:
 
@@ -137,7 +137,7 @@ with:
 Change the "Start here" text to W5 and list I09/I12/I13. Keep the environment
 notes.
 
-- [ ] **Step 3: Link the plan**
+- [x] **Step 3: Link the plan**
 
 Add to `docs/plans/README.md`:
 
@@ -147,7 +147,7 @@ Add to `docs/plans/README.md`:
 
 and set `Next: W6 — I14 AI tools.`
 
-- [ ] **Step 4: Commit**
+- [x] **Step 4: Commit**
 
 ```sh
 git add docs
@@ -477,7 +477,7 @@ export function elaDifference(
 `packages/ip/test-data/golden/w5-codecs-wavelets-segmentation-security.json`,
 `packages/ip/test/w5-golden.test.ts`.
 
-- [ ] **Step 1: Add `build_w5_vectors()`**
+- [x] **Step 1: Add `build_w5_vectors()`**
 
 Use the existing 8×8 `pattern_rgba()` for wavelets, segmentation, and LSB. Add
 a deterministic 96×96 pattern for the DCT watermark (144 blocks = 2 payload
@@ -524,12 +524,12 @@ Expected keys:
 }
 ```
 
-- [ ] **Step 2: Wire the generator**
+- [x] **Step 2: Wire the generator**
 
 Add `W5_OUT`, call `write_w5_vectors(W5_OUT)` in `main()`, and add
 `test_w5_vectors_are_deterministic` next to the existing determinism tests.
 
-- [ ] **Step 3: Add the TS golden test**
+- [x] **Step 3: Add the TS golden test**
 
 `w5-golden.test.ts` reconstructs `input8`/`input96`, runs the TS functions, and
 asserts byte-exact LSB/segmentation images and labels, wavelet floats within
@@ -537,7 +537,7 @@ asserts byte-exact LSB/segmentation images and labels, wavelet floats within
 rounding can flip a boundary byte). In the NumPy mirror use
 `np.floor(x + 0.5)` for `Math.round` and keep the first-center tie break.
 
-- [ ] **Step 4: Verify**
+- [x] **Step 4: Verify**
 
 ```sh
 PNPM_CONFIG_PM_ON_FAIL=ignore pnpm gen:golden
@@ -555,12 +555,12 @@ Expected: no diff; 8 golden tests pass.
 
 **Files:** `packages/ip/src/index.ts`, `apps/web/src/workers/ip.worker.ts`.
 
-- [ ] **Step 1: Export the new API**
+- [x] **Step 1: Export the new API**
 
 Add type and value exports for wavelets, segmentation, features, and security.
 Keep the file alphabetical within each block.
 
-- [ ] **Step 2: Add worker requests**
+- [x] **Step 2: Add worker requests**
 
 ```ts
 export type WaveletRequest =
@@ -597,7 +597,7 @@ region growing, `"count" in` for components, `"lines" in` for Hough, and
 `"corners" in` for Harris. `security` returns a string only for extract/detect;
 otherwise it returns an image.
 
-- [ ] **Step 3: Verify**
+- [x] **Step 3: Verify**
 
 ```sh
 PNPM_CONFIG_PM_ON_FAIL=ignore pnpm --filter @negarlab/ip test
@@ -788,7 +788,7 @@ where the annotation allows (opaque output is fine).
 `apps/web/src/lib/codec.ts`, `apps/web/src/lib/vision.ts`,
 `apps/web/src/lib/ela.ts`, `apps/web/src/lib/imageStore.ts`.
 
-- [ ] **Step 1: Extend PNG helper**
+- [x] **Step 1: Extend PNG helper**
 
 Add:
 
@@ -806,7 +806,7 @@ export async function encodeJpeg(image: RgbaImage, quality: number): Promise<Blo
 }
 ```
 
-- [ ] **Step 2: Codec client**
+- [x] **Step 2: Codec client**
 
 ```ts
 export type CodecFormat = "jpeg" | "webp" | "jxl" | "heic" | "j2k";
@@ -842,7 +842,7 @@ export async function decodeCodec(encoded: EncodedImage): Promise<RgbaImage> {
 }
 ```
 
-- [ ] **Step 3: Vision client**
+- [x] **Step 3: Vision client**
 
 ```ts
 export type VisionRequest =
@@ -867,7 +867,7 @@ export async function runVision(image: RgbaImage, request: VisionRequest): Promi
 }
 ```
 
-- [ ] **Step 4: ELA client**
+- [x] **Step 4: ELA client**
 
 ```ts
 export async function errorLevelAnalysis(
@@ -880,14 +880,14 @@ export async function errorLevelAnalysis(
 }
 ```
 
-- [ ] **Step 5: Store EXIF**
+- [x] **Step 5: Store EXIF**
 
 Change `ingestFile` to return `{ imageId, exif }` from the ingest JSON. Add
 `metadata: Record<string, unknown> | null` to `ImageState`; set it in
 `loadFile`, clear it in `loadDemo`/`clear`. `SecurityPanel` reads
 `metadata?.exif`.
 
-- [ ] **Step 6: Verify**
+- [x] **Step 6: Verify**
 
 ```sh
 PNPM_CONFIG_PM_ON_FAIL=ignore pnpm --filter @negarlab/web typecheck
@@ -1021,7 +1021,7 @@ Expected: all typechecks and i18n key parity pass.
 **Files:** `apps/web/e2e/smoke.spec.ts`, `docs/ALGORITHMS.md`,
 `docs/DECISIONS.md`, `docs/PROGRESS.md`, `docs/plans/README.md`, this plan.
 
-- [ ] **Step 1: Extend e2e (browser-only paths)**
+- [x] **Step 1: Extend e2e (browser-only paths)**
 
 After the noise block:
 
@@ -1048,7 +1048,7 @@ await page.getByTestId("security-reset").click();
 
 Do not click codec or backend vision modes; the e2e preview has no API server.
 
-- [ ] **Step 2: Docs**
+- [x] **Step 2: Docs**
 
 `ALGORITHMS.md` — add:
 
@@ -1069,7 +1069,7 @@ verification evidence.
 
 This plan — tick all boxes and append Completion Notes.
 
-- [ ] **Step 3: Full verification**
+- [x] **Step 3: Full verification**
 
 ```sh
 ./node_modules/.bin/biome check --write .
@@ -1086,7 +1086,7 @@ PNPM_CONFIG_PM_ON_FAIL=ignore pnpm e2e
 
 Expected: all green, no golden diff, e2e zero console errors.
 
-- [ ] **Step 4: Docker smoke**
+- [x] **Step 4: Docker smoke**
 
 ```sh
 NEGARLAB_HTTP_PORT=8081 docker compose build
@@ -1108,7 +1108,7 @@ docker compose down
 
 Expected: health 200; JXL encode/decode 200; watershed 200 `image/png`.
 
-- [ ] **Step 5: Commit and PR**
+- [x] **Step 5: Commit and PR**
 
 ```sh
 git add apps/web/e2e docs
@@ -1161,3 +1161,26 @@ D15–D18, and the verification evidence. Merge only when all checks are green.
 - Codec subprocesses use fixed argument arrays, timeouts, temp dirs, and no shell.
 - No GPS coordinates in the EXIF UI.
 - Every new backend endpoint reuses the upload/pixel limits.
+
+## Completion Notes
+
+- All 22 steps completed; W5 shipped on `dev` with one phase PR to `main`.
+- `@negarlab/ip` gained `wavelets.ts`, `segmentation.ts`, `features.ts`, and
+  `security.ts`, plus the W5 golden fixture. Tests: 159 ip tests green.
+- API gained synchronous codec endpoints (`/codecs/encode|decode`) and vision
+  endpoints (`/segment/watershed`, `/features/hough-circles`,
+  `/features/template-match`, `/features/orb`). Tests: 29 passed, 3 skipped on
+  the macOS host because the codec tools are absent.
+- Web gained codec/vision/ELA/EXIF clients, a codec comparison inside
+  Compression, and Wavelet/Segment/Security tabs with bilingual theory.
+- Deviations:
+  - HEIC decode tries `heif-dec` then `heif-convert`, because Debian bookworm
+    ships the latter name. The API image uses bookworm for HEVC support;
+    trixie's libheif has no HEVC encoder.
+  - The DCT "Difference" view uses the generic absolute ELA diff at scale 8
+    because no separate DCT difference function was specified.
+- Verification evidence: `pnpm check` green (159 ip + 3 web tests, i18n 341
+  keys), API pytest 29 passed/3 skipped, ruff/mypy clean, golden pytest 8
+  passed, `pnpm gen:golden` produced no diff, Playwright e2e passed with zero
+  console errors, Docker smoke returned 200 for health, JXL/HEIC/J2K
+  encode/decode, and watershed PNG.

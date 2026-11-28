@@ -92,6 +92,32 @@ Seeded mulberry32 PRNG with Box–Muller Gaussian samples. Gaussian noise adds `
 
 Floyd–Steinberg diffuses the luma quantization error with the 7/16, 3/16, 5/16, 1/16 weights; ordered dithering compares luma against recursive 2/4/8 Bayer thresholds `((M+0.5)/n²)·255`. Median cut repeatedly splits the color box with the widest channel range and averages each box. k-means starts from the median-cut palette and runs 12 Lloyd iterations. Both sample at most 20,000 pixels with an integer stride and map every pixel to the nearest palette color in RGB; optional error-diffusion dithering runs during mapping. Golden covers Floyd–Steinberg, Bayer 4×4, median cut, and k-means with four colors; tests cover determinism, sample caps, and palette bounds.
 
-## Planned (later waves)
+## Implemented (W5)
 
-Wavelets, segmentation, steganography, ML inference. Add the formula, reference, and test location when implemented.
+### Wavelets — `packages/ip/src/wavelets.ts`
+
+Two analysis filters: Haar (`1/√2, 1/√2`) and Daubechies-2 (four taps). The high-pass filter is `g[k] = (−1)^k h[N−1−k]`. Each level runs 1D analysis on rows then columns with periodic boundaries, producing approximation (LL), horizontal (LH), vertical (HL), and diagonal (HH) bands at half size. Levels clamp to `1..min(6, floor(log2(min(width, height))))`; db2 pads planes to at least the filter length so tiny images stay invertible. Soft thresholding shrinks detail coefficients by the cutoff before synthesis. Reconstruction reverses the filter bank, crops back to the source size, and returns opaque grayscale RGB. Band views stretch the approximation by min/max and center details at 0.5 by max-abs. Reference: Mallat (1989), Daubechies (1988). Golden: `w5-codecs-wavelets-segmentation-security.json` bands and reconstruction within `1e-6`; tests cover invertibility, energy, and invalid input.
+
+### Segmentation — `packages/ip/src/segmentation.ts`
+
+k-means works in RGB with deterministic initial centers sampled by stride, at most 20,000 pixels, 1..10 Lloyd iterations, and first-center tie breaking; it returns labels, float centers, and a recolored image. Region growing uses a DFS stack, 4- or 8-connectivity, and RGB Euclidean distance to the seed scaled by 255; it returns the mask, area, and masked image. Connected components thresholds luma at 0..255 and labels bright regions with 4/8-connectivity; label colors are `(73l, 151l, 199l) mod 256`. Golden: k-means 3 clusters/4 iterations, region grow from `(0,0)` tolerance 0.1, components threshold 128; all byte-exact.
+
+### Features — `packages/ip/src/features.ts`
+
+Hough lines run Canny, accumulate 180 θ bins over `[0, π)`, keep local maxima above the vote threshold, measure each segment's extent, and drop lines shorter than the min-length fraction; the output draws accepted lines. Harris corners use Sobel gradients, a 3×3 or 5×5 Gaussian-weighted structure tensor, response `det − 0.04·trace²`, a response threshold, and 3×3 non-maximum suppression. Tests cover a synthetic straight line and an L-corner.
+
+### Steganography, watermarking, ELA — `packages/ip/src/security.ts`
+
+LSB writes a 32-bit big-endian length header followed by the UTF-8 payload, one bit per R/G/B channel in raster order; capacity is `floor(w·h·3/8) − 4` bytes. Extraction validates the header against capacity and total bits. LSB difference marks pixels whose channel LSB changed. The DCT watermark quantizes coefficient `(3,2)` in every 8×8 block with QIM (`round(c/Δ)`, parity = bit, adjust by ±1), repeats each bit three times across the three channels and three block positions, and takes a majority; capacity is `(blocks − 32·3)/(3·8)` bytes. ELA is `min(255, |f − J_Q(f)|·scale)`. Reference: Chen & Wornell QIM (2001); Krawetz ELA. Golden: LSB and ELA byte-exact, DCT within ±1 per channel; tests cover capacity, round-trips, and error cases.
+
+### Real codecs — `apps/api/src/negarlab_api/codecs.py`
+
+The prepared RGBA PNG is converted to RGB because codec comparisons ignore alpha. JPEG and WebP use Pillow at 1..100 quality. JPEG XL runs `cjxl`/`djxl`, HEIC runs `heif-enc` plus `heif-dec` (or `heif-convert`), and JPEG 2000 runs `opj_compress`/`opj_decompress` with compression ratio `max(1, round((100 − quality)/5 + 1))`. Subprocesses use fixed argument lists, no shell, a temporary directory, a 30 s timeout, and a 50 MiB output cap. A missing binary returns `503 codec_unavailable`; a non-zero exit returns `500 codec_failed` with the last stderr line. Decoded JXL/HEIC/J2K bytes are validated for 64 MP and 2048 px without calling `prepare_image`, because Pillow cannot open those containers. Tests: `apps/api/tests/test_codecs.py`, with codec cases skipped when the host tools are absent or unusable.
+
+### Backend vision — `apps/api/src/negarlab_api/vision.py`
+
+Watershed thresholds with Otsu, builds markers from the distance transform and dilated background, runs `cv2.watershed`, and paints boundaries red. Hough circles median-blur the gray image and run `HOUGH_GRADIENT`, drawing green circles and red centers. Template matching crops `size²` at `(x, y)`, runs `TM_CCOEFF_NORMED`, and draws the best rectangle. ORB detects and describes the source and a rotated/scaled copy, matches with `BFMatcher(NORM_HAMMING, crossCheck=True)`, and draws the top 50 matches on a side-by-side canvas. Tests assert PNG dimensions, parameter validation, and non-image rejection; exact detections are not asserted because OpenCV tuning varies by version.
+
+## Planned (W6)
+
+ML inference (I14). Add the model, license, and test location when implemented.

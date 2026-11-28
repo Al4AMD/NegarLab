@@ -59,3 +59,19 @@ The TS k-means palette starts from median-cut centroids, runs 12 Lloyd iteration
 ## D14 — Color-vision simulation uses Machado matrices
 
 Colorblind simulation applies the Machado 2009 protanopia, deuteranopia, and tritanopia matrices in linear sRGB and interpolates toward the identity by severity. Rationale: small, deterministic, and close enough for demonstration. Consequence: it is not a full spectral or physiological model, so severity values are illustrative rather than clinical.
+
+## D15 — W5 backend work is synchronous multipart PNG
+
+I12 backend operations (watershed, Hough circles, template matching, ORB) and codec encode/decode are single multipart requests that return PNG (or encoded bytes) in the same response. They do not use the job registry or SSE. Rationale: each call is short and bounded by the existing 25 MiB upload, 64 MP, and 2048 px limits; a job adds UI and API surface without a teaching benefit. Consequence: a request blocks until the operation finishes and the UI shows a busy state; move to a job only if cancellation or long-running models become requirements.
+
+## D16 — Wavelets are Haar and Daubechies-2
+
+Only Haar (2 taps) and Daubechies-2 (4 taps) ship, with periodic boundaries and a multi-level 2D DWT. Rationale: both fit the lecture progression from the simplest orthogonal filter to a smooth compact-support filter, and both are small enough to hand-write and verify. Consequence: db4/db8 and lifting schemes are out of scope; add them only if the syllabus requires longer filters.
+
+## D17 — Codec subprocesses and failure behavior
+
+JXL uses `cjxl`/`djxl`, HEIC uses `heif-enc` plus `heif-dec` (fallback `heif-convert`), and J2K uses `opj_compress`/`opj_decompress`. JPEG and WebP use Pillow. Commands are fixed argument lists in a temporary directory with no shell, a 30 s timeout, and a 50 MiB output cap. J2K quality maps to ratio `max(1, round((100 − quality)/5 + 1))`. A missing binary returns `503 codec_unavailable`; a non-zero exit returns `500 codec_failed`. Rationale: real encoders without reimplementing them, and a clear UI message when a deployment lacks a tool. Consequence: HEIC needs an HEVC encoder; the Docker image uses Debian bookworm's libheif with x265, and CI installs `libheif-plugin-x265`.
+
+## D18 — DCT watermark uses QIM on one coefficient
+
+The DCT watermark quantizes coefficient `(3,2)` in every 8×8 RGB block with `Δ = strength`, sets parity to the payload bit, and repeats each bit three times across channels and three block positions with majority voting. The payload is a 32-bit length header plus UTF-8 text. Rationale: simple to explain, deterministic to test, and robust enough to survive byte rounding. Consequence: capacity is small and the mark is not resistant to cropping or strong recompression; the theory note states this limit.
