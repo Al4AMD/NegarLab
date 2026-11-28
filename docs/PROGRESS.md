@@ -9,18 +9,18 @@ Living status log. Update after every task; keep claims verified.
 | W2 | I04 spatial filters, I05 frequency domain | Done |
 | W3 | I09 compression, I10 quality metrics | Done |
 | W4 | I02 color spaces, I06 restoration, I07 morphology, I08 geometry, I11 color reduction/halftone | Done |
-| W5 | I12 segmentation, I13 security | Next |
+| W5 | I09 real codecs + wavelets, I12 segmentation/features, I13 security | Next |
 | W6 | I14 AI tools | Planned |
 | W7 | I15 education layer, I17 quality of life, polish and hardening | Planned |
 
 ## Next session
 
-**Start here:** W5 — I12 segmentation/features and I13 multimedia security. W4 is complete on `dev`.
+**Start here:** W5 — I09 real codecs + wavelets, I12 segmentation/features, I13 security. W4 is complete on `dev`.
 
 1. Pull, install, verify baseline: `git pull`, `pnpm install`, `pnpm check && pnpm test:api`.
-2. Read the spec sections for I12/I13 (`docs/superpowers/specs/2026-11-23-negarlab-design.md` §5) and the W5 row above.
-3. Write the W5 plan before coding.
-4. Keep real codec subprocesses (JXL/HEIC/J2K) behind their own task; record encoders and licenses in `docs/THIRD_PARTY.md` before adding them.
+2. Read the plan (`docs/superpowers/plans/2026-11-29-w5-codecs-wavelets-segmentation-security.md`) and the spec sections for I09/I12/I13 (`docs/superpowers/specs/2026-11-23-negarlab-design.md` §5).
+3. Execute tasks in order; record D15–D18 in `docs/DECISIONS.md`.
+4. Record codec binaries and licenses in `docs/THIRD_PARTY.md` before shipping.
 5. Environment notes: `gh` is not installed (use the GitHub REST API); host port 8080 is occupied, so verify Docker on `NEGARLAB_HTTP_PORT=8081`.
 
 ## Log
