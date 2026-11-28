@@ -1,6 +1,6 @@
 import type { RgbaImage } from "@negarlab/ip";
 
-export async function encodePng(image: RgbaImage): Promise<Blob> {
+function draw(image: RgbaImage): OffscreenCanvas {
   const canvas = new OffscreenCanvas(image.width, image.height);
   const context = canvas.getContext("2d");
   if (!context) throw new Error("canvas_unavailable");
@@ -9,5 +9,13 @@ export async function encodePng(image: RgbaImage): Promise<Blob> {
     0,
     0,
   );
-  return canvas.convertToBlob({ type: "image/png" });
+  return canvas;
+}
+
+export async function encodePng(image: RgbaImage): Promise<Blob> {
+  return draw(image).convertToBlob({ type: "image/png" });
+}
+
+export async function encodeJpeg(image: RgbaImage, quality: number): Promise<Blob> {
+  return draw(image).convertToBlob({ type: "image/jpeg", quality: quality / 100 });
 }
