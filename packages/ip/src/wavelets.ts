@@ -73,7 +73,8 @@ function synthesis1d(
     const highValue = high[i] ?? 0;
     for (let k = 0; k < filter.length; k += 1) {
       const index = (2 * i + k) % size;
-      out[index] += lowValue * (filter[k] ?? 0) + highValue * (highFilter[k] ?? 0);
+      out[index] =
+        (out[index] ?? 0) + lowValue * (filter[k] ?? 0) + highValue * (highFilter[k] ?? 0);
     }
   }
   return out;
