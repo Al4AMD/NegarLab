@@ -34,6 +34,14 @@ Record direct dependencies and their licenses. Verify before adding; update this
 | ruff | MIT | Python lint |
 | mypy | MIT | Python types |
 
+## Codec binaries
+
+| Package | License | Use |
+|---|---|---|
+| libjxl-tools (cjxl, djxl) | BSD-3-Clause | JPEG XL encode/decode |
+| libheif-examples (heif-enc, heif-dec) | LGPL-3.0 | HEIC encode/decode |
+| libopenjp2-tools (opj_compress, opj_decompress) | BSD-2-Clause | JPEG 2000 encode/decode |
+
 ## Runtime images
 
 | Image | License | Use |
@@ -41,5 +49,3 @@ Record direct dependencies and their licenses. Verify before adding; update this
 | python:3.12-slim | PSF / Debian | API runtime |
 | node:22-slim | MIT / Debian | Web build |
 | caddy:2-alpine | Apache-2.0 | Static + reverse proxy |
-
-Codec subprocesses (cjxl, heif-enc, opj_compress) are added in the compression wave; their licenses will be recorded here before shipping.

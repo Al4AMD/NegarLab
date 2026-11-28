@@ -85,6 +85,9 @@ jobs:
       - uses: astral-sh/setup-uv@v6
         with:
           enable-cache: true
+      - run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends libjxl-tools libheif-examples libopenjp2-tools
       - run: uv sync --directory apps/api --locked
       - run: uv run --directory apps/api ruff check .
       - run: uv run --directory apps/api mypy src

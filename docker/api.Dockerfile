@@ -14,6 +14,11 @@ WORKDIR /app
 COPY apps/api/pyproject.toml apps/api/uv.lock ./
 RUN uv sync --frozen --no-dev
 
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends \
+        libjxl-tools libheif-examples libopenjp2-tools \
+    && rm -rf /var/lib/apt/lists/*
+
 COPY apps/api/src ./src
 
 RUN mkdir -p /data && chown 1000:1000 /data
