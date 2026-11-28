@@ -1345,6 +1345,444 @@ def write_w4_vectors(path: Path) -> None:
     path.write_text(json.dumps(build_w4_vectors(), indent=2) + "\n", encoding="utf-8")
 
 
+W5_OUT = DEFAULT_OUT.with_name("w5-codecs-wavelets-segmentation-security.json")
+
+
+def pattern96_rgba() -> np.ndarray:
+    xs = np.arange(96)
+    ys = np.arange(96)[:, None]
+    r = (xs * 37 + ys * 11) % 256
+    g = (xs * 17 + ys * 53) % 256
+    b = (xs * 97 + ys * 7) % 256
+    a = np.full((96, 96), 255)
+    return np.stack([r, g, b, a], axis=-1).astype(np.uint8)
+
+
+def wavelet_filters(name: str) -> list[float]:
+    sqrt2 = math.sqrt(2)
+    if name == "haar":
+        return [1 / sqrt2, 1 / sqrt2]
+    sqrt3 = math.sqrt(3)
+    return [
+        (1 + sqrt3) / (4 * sqrt2),
+        (3 + sqrt3) / (4 * sqrt2),
+        (3 - sqrt3) / (4 * sqrt2),
+        (1 - sqrt3) / (4 * sqrt2),
+    ]
+
+
+def high_pass(filter_values: list[float]) -> list[float]:
+    size = len(filter_values)
+    return [
+        (1 if k % 2 == 0 else -1) * filter_values[size - 1 - k]
+        for k in range(size)
+    ]
+
+
+def analysis_1d(values: np.ndarray, filter_values: list[float]) -> tuple[np.ndarray, np.ndarray]:
+    n = values.size
+    half = n // 2
+    low = np.zeros(half, dtype=np.float64)
+    high = np.zeros(half, dtype=np.float64)
+    high_filter = high_pass(filter_values)
+    for i in range(half):
+        lo = 0.0
+        hi = 0.0
+        for k, coefficient in enumerate(filter_values):
+            value = float(values[(2 * i + k) % n])
+            lo += coefficient * value
+            hi += high_filter[k] * value
+        low[i] = lo
+        high[i] = hi
+    return low, high
+
+
+def synthesis_1d(
+    low: np.ndarray, high: np.ndarray, filter_values: list[float]
+) -> np.ndarray:
+    n = low.size
+    size = n * 2
+    out = np.zeros(size, dtype=np.float64)
+    high_filter = high_pass(filter_values)
+    for i in range(n):
+        for k, coefficient in enumerate(filter_values):
+            index = (2 * i + k) % size
+            out[index] += low[i] * coefficient + high[i] * high_filter[k]
+    return out
+
+
+def wavelet_decompose(
+    rgba: np.ndarray, name: str, levels: int
+) -> tuple[list[dict], np.ndarray]:
+    filter_values = wavelet_filters(name)
+    luma_values = luma(rgba).astype(np.float64)
+    approximation = luma_values
+    width = rgba.shape[1]
+    height = rgba.shape[0]
+    bands: list[dict] = []
+    min_size = len(filter_values) + len(filter_values) % 2
+    for _ in range(levels):
+        padded_width = max(min_size, width + width % 2)
+        padded_height = max(min_size, height + height % 2)
+        padded = np.empty((padded_height, padded_width), dtype=np.float64)
+        for y in range(padded_height):
+            for x in range(padded_width):
+                padded[y, x] = approximation[min(height - 1, y), min(width - 1, x)]
+        band_width = padded_width // 2
+        band_height = padded_height // 2
+        low_rows = np.zeros((padded_height, band_width), dtype=np.float64)
+        high_rows = np.zeros((padded_height, band_width), dtype=np.float64)
+        for y in range(padded_height):
+            low, high = analysis_1d(padded[y], filter_values)
+            low_rows[y] = low
+            high_rows[y] = high
+        low_low = np.zeros((band_height, band_width), dtype=np.float64)
+        low_high = np.zeros((band_height, band_width), dtype=np.float64)
+        high_low = np.zeros((band_height, band_width), dtype=np.float64)
+        high_high = np.zeros((band_height, band_width), dtype=np.float64)
+        for x in range(band_width):
+            ll, lh = analysis_1d(low_rows[:, x], filter_values)
+            hl, hh = analysis_1d(high_rows[:, x], filter_values)
+            low_low[:, x] = ll
+            low_high[:, x] = lh
+            high_low[:, x] = hl
+            high_high[:, x] = hh
+        bands.append(
+            {
+                "width": band_width,
+                "height": band_height,
+                "approximation": low_low.reshape(-1).tolist(),
+                "horizontal": low_high.reshape(-1).tolist(),
+                "vertical": high_low.reshape(-1).tolist(),
+                "diagonal": high_high.reshape(-1).tolist(),
+            }
+        )
+        approximation = low_low
+        width = band_width
+        height = band_height
+    return bands, approximation
+
+
+def wavelet_reconstruct(rgba: np.ndarray, name: str, levels: int) -> np.ndarray:
+    filter_values = wavelet_filters(name)
+    bands, approximation = wavelet_decompose(rgba, name, levels)
+    for index in range(len(bands) - 1, -1, -1):
+        band = bands[index]
+        width = band["width"]
+        height = band["height"]
+        low = np.array(band["approximation"], dtype=np.float64).reshape(height, width)
+        horizontal = np.array(band["horizontal"], dtype=np.float64).reshape(height, width)
+        vertical = np.array(band["vertical"], dtype=np.float64).reshape(height, width)
+        diagonal = np.array(band["diagonal"], dtype=np.float64).reshape(height, width)
+        low_rows = np.zeros((height * 2, width), dtype=np.float64)
+        high_rows = np.zeros((height * 2, width), dtype=np.float64)
+        for x in range(width):
+            low_rows[:, x] = synthesis_1d(low[:, x], horizontal[:, x], filter_values)
+            high_rows[:, x] = synthesis_1d(vertical[:, x], diagonal[:, x], filter_values)
+        values = np.zeros((height * 2, width * 2), dtype=np.float64)
+        for y in range(height * 2):
+            values[y] = synthesis_1d(low_rows[y], high_rows[y], filter_values)
+        if index == 0:
+            target_width = rgba.shape[1]
+            target_height = rgba.shape[0]
+        else:
+            target_width = bands[index - 1]["width"]
+            target_height = bands[index - 1]["height"]
+        approximation = values[:target_height, :target_width]
+    data = np.zeros((rgba.shape[0], rgba.shape[1], 4), dtype=np.uint8)
+    for y in range(rgba.shape[0]):
+        for x in range(rgba.shape[1]):
+            value = min(1.0, max(0.0, float(approximation[y, x])))
+            byte = int(math.floor(value * 255 + 0.5))
+            data[y, x, :3] = byte
+            data[y, x, 3] = 255
+    return data
+
+
+def kmeans_segment(rgba: np.ndarray, clusters: int, iterations: int) -> dict:
+    height, width = rgba.shape[:2]
+    samples = [
+        (int(rgba[y, x, 0]), int(rgba[y, x, 1]), int(rgba[y, x, 2]))
+        for y in range(height)
+        for x in range(width)
+    ]
+    centers = [
+        samples[min(len(samples) - 1, (index * len(samples)) // clusters)]
+        for index in range(clusters)
+    ]
+    for _ in range(iterations):
+        sums = [[0, 0, 0, 0] for _ in range(clusters)]
+        for r, g, b in samples:
+            best = 0
+            best_distance = math.inf
+            for index, center in enumerate(centers):
+                distance = (r - center[0]) ** 2 + (g - center[1]) ** 2 + (b - center[2]) ** 2
+                if distance < best_distance:
+                    best_distance = distance
+                    best = index
+            sums[best][0] += r
+            sums[best][1] += g
+            sums[best][2] += b
+            sums[best][3] += 1
+        for index, total in enumerate(sums):
+            if total[3] == 0:
+                continue
+            centers[index] = (
+                total[0] / total[3],
+                total[1] / total[3],
+                total[2] / total[3],
+            )
+    labels = np.zeros((height, width), dtype=np.uint8)
+    image = rgba.copy()
+    for y in range(height):
+        for x in range(width):
+            r, g, b = (int(rgba[y, x, channel]) for channel in range(3))
+            best = 0
+            best_distance = math.inf
+            for index, center in enumerate(centers):
+                distance = (r - center[0]) ** 2 + (g - center[1]) ** 2 + (b - center[2]) ** 2
+                if distance < best_distance:
+                    best_distance = distance
+                    best = index
+            labels[y, x] = best
+            image[y, x, :3] = to_byte(np.array(centers[best], dtype=np.float64))
+    return {
+        "labels": labels.reshape(-1).tolist(),
+        "centers": [list(center) for center in centers],
+        "image": image.reshape(-1).tolist(),
+    }
+
+
+def region_grow(rgba: np.ndarray, seed_x: int, seed_y: int, tolerance: float) -> dict:
+    height, width = rgba.shape[:2]
+    mask = np.zeros((height, width), dtype=np.uint8)
+    image = rgba.copy()
+    luma32 = luma(rgba).astype(np.float32).astype(np.float64)
+    for y in range(height):
+        for x in range(width):
+            gray = int(math.floor(float(luma32[y, x]) * 255 * 0.35 + 0.5))
+            image[y, x, :3] = gray
+    limit = tolerance * 255
+    limit_squared = limit * limit
+    seed = (int(rgba[seed_y, seed_x, 0]), int(rgba[seed_y, seed_x, 1]), int(rgba[seed_y, seed_x, 2]))
+    stack = [(seed_x, seed_y)]
+    mask[seed_y, seed_x] = 1
+    area = 0
+    while stack:
+        x, y = stack.pop()
+        area += 1
+        for dy, dx in ((-1, 0), (1, 0), (0, -1), (0, 1)):
+            nx = x + dx
+            ny = y + dy
+            if nx < 0 or ny < 0 or nx >= width or ny >= height or mask[ny, nx] == 1:
+                continue
+            pixel = (
+                int(rgba[ny, nx, 0]),
+                int(rgba[ny, nx, 1]),
+                int(rgba[ny, nx, 2]),
+            )
+            distance = sum((pixel[channel] - seed[channel]) ** 2 for channel in range(3))
+            if distance > limit_squared:
+                continue
+            mask[ny, nx] = 1
+            stack.append((nx, ny))
+    for y in range(height):
+        for x in range(width):
+            if mask[y, x] == 1:
+                image[y, x, :3] = rgba[y, x, :3]
+    return {
+        "mask": mask.reshape(-1).tolist(),
+        "area": area,
+        "image": image.reshape(-1).tolist(),
+    }
+
+
+def connected_components(rgba: np.ndarray, threshold: int) -> dict:
+    height, width = rgba.shape[:2]
+    luma32 = luma(rgba).astype(np.float32).astype(np.float64)
+    labels = np.zeros((height, width), dtype=np.uint32)
+    image = np.zeros((height, width, 4), dtype=np.uint8)
+    image[..., 3] = 255
+    count = 0
+    largest = 0
+    for start_y in range(height):
+        for start_x in range(width):
+            if labels[start_y, start_x] != 0:
+                continue
+            if float(luma32[start_y, start_x]) * 255 < threshold:
+                continue
+            count += 1
+            labels[start_y, start_x] = count
+            stack = [(start_x, start_y)]
+            size = 0
+            while stack:
+                x, y = stack.pop()
+                size += 1
+                for dy in (-1, 0, 1):
+                    for dx in (-1, 0, 1):
+                        if dx == 0 and dy == 0:
+                            continue
+                        nx = x + dx
+                        ny = y + dy
+                        if nx < 0 or ny < 0 or nx >= width or ny >= height:
+                            continue
+                        if labels[ny, nx] != 0:
+                            continue
+                        if float(luma32[ny, nx]) * 255 < threshold:
+                            continue
+                        labels[ny, nx] = count
+                        stack.append((nx, ny))
+            if size > largest:
+                largest = size
+    for y in range(height):
+        for x in range(width):
+            label = int(labels[y, x])
+            if label == 0:
+                continue
+            image[y, x, 0] = (label * 73) % 256
+            image[y, x, 1] = (label * 151) % 256
+            image[y, x, 2] = (label * 199) % 256
+    return {
+        "labels": labels.reshape(-1).tolist(),
+        "count": count,
+        "largest": largest,
+        "image": image.reshape(-1).tolist(),
+    }
+
+
+def payload_bits(text: str) -> list[int]:
+    payload = text.encode("utf-8")
+    bits: list[int] = []
+    for bit in range(31, -1, -1):
+        bits.append((len(payload) >> bit) & 1)
+    for byte in payload:
+        for bit in range(7, -1, -1):
+            bits.append((byte >> bit) & 1)
+    return bits
+
+
+def lsb_embed(rgba: np.ndarray, text: str) -> np.ndarray:
+    bits = payload_bits(text)
+    data = rgba.copy()
+    cursor = 0
+    for y in range(rgba.shape[0]):
+        for x in range(rgba.shape[1]):
+            for channel in range(3):
+                if cursor >= len(bits):
+                    break
+                data[y, x, channel] = (int(data[y, x, channel]) & 0xFE) | bits[cursor]
+                cursor += 1
+            if cursor >= len(bits):
+                break
+        if cursor >= len(bits):
+            break
+    return data
+
+
+def dct8(block: np.ndarray) -> np.ndarray:
+    matrix = dct_matrix()
+    return matrix @ block @ matrix.T
+
+
+def idct8(coeffs: np.ndarray) -> np.ndarray:
+    matrix = dct_matrix()
+    return matrix.T @ coeffs @ matrix
+
+
+def dct_watermark_embed(rgba: np.ndarray, text: str, strength: int) -> np.ndarray:
+    bits = payload_bits(text)
+    data = rgba.copy()
+    blocks_x = rgba.shape[1] // 8
+    block = 0
+    for bit in bits:
+        for _ in range(3):
+            for channel in range(3):
+                x = (block % blocks_x) * 8
+                y = (block // blocks_x) * 8
+                values = data[y : y + 8, x : x + 8, channel].astype(np.float64)
+                coeffs = dct8(values)
+                quantized = int(math.floor(coeffs[3, 2] / strength + 0.5))
+                if (quantized & 1) != bit:
+                    quantized += 1 if quantized >= 0 else -1
+                coeffs[3, 2] = quantized * strength
+                restored = idct8(coeffs)
+                data[y : y + 8, x : x + 8, channel] = to_byte(restored)
+            block += 1
+    return data
+
+
+def box_blur3(rgba: np.ndarray) -> np.ndarray:
+    rgb = rgba[..., :3].astype(np.float64)
+    padded = np.pad(rgb, ((1, 1), (1, 1), (0, 0)), mode="edge")
+    total = np.zeros_like(rgb)
+    for dy in range(3):
+        for dx in range(3):
+            total += padded[dy : dy + rgba.shape[0], dx : dx + rgba.shape[1]]
+    blurred = total / 9
+    out = rgba.copy()
+    out[..., :3] = to_byte(blurred)
+    return out
+
+
+def ela_difference(original: np.ndarray, recompressed: np.ndarray, scale: int) -> np.ndarray:
+    data = np.zeros_like(original)
+    difference = np.abs(original[..., :3].astype(np.float64) - recompressed[..., :3].astype(np.float64))
+    data[..., :3] = np.minimum(255, difference * scale).astype(np.uint8)
+    data[..., 3] = 255
+    return data
+
+
+def build_w5_vectors() -> dict:
+    rgba8 = pattern_rgba()
+    rgba96 = pattern96_rgba()
+    blurred = box_blur3(rgba8)
+    return {
+        "input8": {
+            "width": SIZE,
+            "height": SIZE,
+            "rgba": rgba8.reshape(-1).tolist(),
+        },
+        "input96": {
+            "width": 96,
+            "height": 96,
+            "rgba": rgba96.reshape(-1).tolist(),
+        },
+        "expected": {
+            "wavelet": {
+                name: {
+                    "levels": wavelet_decompose(rgba8, name, 2)[0],
+                    "reconstruction": wavelet_reconstruct(rgba8, name, 2)
+                    .reshape(-1)
+                    .tolist(),
+                }
+                for name in ("haar", "db2")
+            },
+            "kmeans": kmeans_segment(rgba8, 3, 4),
+            "regionGrow": region_grow(rgba8, 0, 0, 0.1),
+            "components": connected_components(rgba8, 128),
+            "lsb": {
+                "embedded": lsb_embed(rgba8, "abc").reshape(-1).tolist(),
+                "text": "abc",
+            },
+            "dct": {
+                "watermarked": dct_watermark_embed(rgba96, "hi", 20).reshape(-1).tolist(),
+                "text": "hi",
+            },
+            "ela": {
+                "recompressed": blurred.reshape(-1).tolist(),
+                "image": ela_difference(rgba8, blurred, 4).reshape(-1).tolist(),
+            },
+        },
+        "tolerance": TOLERANCE,
+        "source": "tools/golden/negarlab_golden/generate.py (numpy float64; byte-exact integer outputs)",
+    }
+
+
+def write_w5_vectors(path: Path) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(json.dumps(build_w5_vectors(), indent=2) + "\n", encoding="utf-8")
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(prog="python -m negarlab_golden")
     sub = parser.add_subparsers(dest="command", required=True)
@@ -1358,6 +1796,7 @@ def main(argv: list[str] | None = None) -> int:
         write_w2_vectors(W2_OUT)
         write_w3_vectors(W3_OUT)
         write_w4_vectors(W4_OUT)
-        print(f"wrote {args.out}, {W1_OUT}, {W2_OUT}, {W3_OUT}, and {W4_OUT}")
+        write_w5_vectors(W5_OUT)
+        print(f"wrote {args.out}, {W1_OUT}, {W2_OUT}, {W3_OUT}, {W4_OUT}, and {W5_OUT}")
         return 0
     return 1

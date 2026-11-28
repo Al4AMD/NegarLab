@@ -105,3 +105,21 @@ def test_w3_vectors_are_deterministic(tmp_path):
     assert len(data["expected"]["jpegOdd"]) == 9 * 7 * 4
     assert len(data["expected"]["png"]["adaptive"]) == 8 * 8
     assert data["expected"]["metrics"]["psnr"] > 0
+
+
+def test_w5_vectors_are_deterministic(tmp_path):
+    from negarlab_golden.generate import W5_OUT, build_w5_vectors, write_w5_vectors
+
+    first = tmp_path / "a.json"
+    second = tmp_path / "b.json"
+    write_w5_vectors(first)
+    write_w5_vectors(second)
+    assert first.read_bytes() == second.read_bytes()
+    assert W5_OUT.exists(), "run pnpm gen:golden"
+    assert_close(json.loads(W5_OUT.read_text()), build_w5_vectors())
+    data = build_w5_vectors()
+    assert len(data["expected"]["wavelet"]["haar"]["levels"]) == 2
+    assert data["expected"]["wavelet"]["haar"]["levels"][0]["width"] == 4
+    assert len(data["expected"]["kmeans"]["labels"]) == 8 * 8
+    assert data["expected"]["components"]["count"] >= 1
+    assert len(data["expected"]["dct"]["watermarked"]) == 96 * 96 * 4
