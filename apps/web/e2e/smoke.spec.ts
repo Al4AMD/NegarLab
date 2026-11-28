@@ -102,6 +102,25 @@ test("bilingual shell, theme toggle, and worker system check", async ({ page }) 
   await expect(page.getByTestId("stage-preview")).toBeVisible();
   await page.getByTestId("noise-reset").click();
 
+  await page.getByTestId("tab-wavelet").click();
+  await page.getByTestId("wavelet-db2").click();
+  await expect(page.getByTestId("stage-preview")).toBeVisible();
+  await page.getByTestId("wavelet-reset").click();
+
+  await page.getByTestId("tab-segment").click();
+  await page.getByTestId("segment-kmeans").click();
+  await expect(page.getByTestId("stage-preview")).toBeVisible();
+  await page.getByTestId("segment-reset").click();
+
+  await page.getByTestId("tab-security").click();
+  await page.getByTestId("security-lsb").click();
+  await page.getByTestId("security-payload").fill("negarlab");
+  await page.getByTestId("security-embed").click();
+  await expect(page.getByTestId("stage-preview")).toBeVisible();
+  await page.getByTestId("security-extract").click();
+  await expect(page.getByTestId("security-extracted")).toContainText("negarlab");
+  await page.getByTestId("security-reset").click();
+
   await page.getByRole("button", { name: "System check" }).click();
   const readout = page.getByTestId("stats-readout");
   await expect(readout).toBeVisible();
