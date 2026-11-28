@@ -44,6 +44,7 @@ describe("W5 golden vectors", () => {
     for (let index = 0; index < expected.levels.length; index += 1) {
       const level = decomposition.levels[index] as WaveletLevel;
       const reference = expected.levels[index];
+      if (!reference) throw new Error("missing golden level");
       expect(level.width).toBe(reference.width);
       expect(level.height).toBe(reference.height);
       close(level.approximation, reference.approximation);

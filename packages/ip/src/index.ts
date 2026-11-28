@@ -15,6 +15,8 @@ export {
 } from "./color";
 export { dct8, dctBasis, idct8, jpegQuantTable, ZIGZAG, zigzag } from "./dct";
 export { contrastStretch, equalize } from "./equalize";
+export type { Corner, CornerDetection, HoughLine, LineDetection } from "./features";
+export { harrisCorners, houghLines } from "./features";
 export { fft2, fftMagnitude, fftPhase, fftShift, ifft2 } from "./fft";
 export type { Kernel } from "./filters";
 export {
@@ -97,6 +99,25 @@ export {
 } from "./noise";
 export { gammaCorrect, logTransform, negative } from "./pointOps";
 export { matchHistogram, quantizeBits, resizeNearest } from "./sampling";
+export {
+  dctWatermarkCapacity,
+  dctWatermarkDetect,
+  dctWatermarkEmbed,
+  elaDifference,
+  lsbCapacity,
+  lsbDifference,
+  lsbEmbed,
+  lsbExtract,
+} from "./security";
+export type { ComponentsResult, KMeansSegmentation, RegionGrowResult } from "./segmentation";
+export { connectedComponents, kMeansSegment, regionGrow } from "./segmentation";
 export { planeStats } from "./stats";
 export { otsuThreshold, threshold } from "./threshold";
 export type { ComplexImage, ImageStats, Plane, RgbaImage, RgbPlanes } from "./types";
+export type {
+  WaveletBandName,
+  WaveletDecomposition,
+  WaveletLevel,
+  WaveletName,
+} from "./wavelets";
+export { waveletBandView, waveletDecompose, waveletReconstruct } from "./wavelets";
