@@ -210,6 +210,42 @@
       "zigzag": "Zigzag scan",
       "basis": "64 DCT basis images"
     },
+    "codec": {
+      "title": "Real codecs",
+      "quality": "Codec quality",
+      "encode": "Encode and compare",
+      "working": "Encoding…",
+      "size": "Encoded size",
+      "psnr": "PSNR",
+      "ssim": "SSIM",
+      "unavailable": "This codec is not installed on the server.",
+      "failed": "The codec could not encode this image.",
+      "formats": {
+        "jpeg": "JPEG",
+        "webp": "WebP",
+        "jxl": "JXL",
+        "heic": "HEIC",
+        "j2k": "J2K"
+      }
+    },
+    "wavelet": {
+      "names": {
+        "haar": "Haar",
+        "db2": "Daubechies-2"
+      },
+      "levels": "Levels",
+      "threshold": "Threshold",
+      "views": {
+        "reconstructed": "Reconstructed",
+        "approximation": "Approximation",
+        "horizontal": "Horizontal",
+        "vertical": "Vertical",
+        "diagonal": "Diagonal"
+      },
+      "coefficients": "Coefficients",
+      "energy": "Detail energy",
+      "working": "Working…"
+    },
     "metrics": {
       "needPreview": "Apply an operation (for example JPEG compression) to create a comparison image.",
       "mse": "MSE",
@@ -373,6 +409,7 @@
     "morphology": "Morphology probes the image with a structuring element. Erosion keeps pixels whose whole neighborhood fits the element; dilation expands bright regions. Opening removes small bright details, closing fills small dark gaps, and top-hat or black-hat expose details smaller than the element.",
     "geometry": "Geometric transforms map output pixels back through the inverse homography H to sample the source. Interpolation chooses how fractional coordinates combine neighbors: nearest is fast and blocky, bilinear smooth, bicubic and Lanczos sharper. A Gaussian pyramid repeatedly blurs and downsamples; a Laplacian pyramid stores the residual lost at each level, so multiscale blending can mix coarse and fine structure separately.",
     "halftone": "Halftoning trades spatial resolution for tonal resolution. Floyd–Steinberg diffuses each quantization error to future neighbors; ordered dithering compares the image to a Bayer threshold matrix. Palette reduction groups colors: median cut splits the color box with the widest range, while k-means iteratively moves centroids to the mean of their assigned pixels.",
-    "noise": "Noise adds a random term to every sample. Gaussian noise models sensor read noise, salt-and-pepper replaces isolated pixels, speckle is multiplicative, and Poisson noise follows photon counts. Restoration suppresses noise while keeping edges: median rejects outliers, bilateral weights neighbors by range, the local Wiener filter shrinks each pixel toward its neighborhood mean by the estimated noise variance, and deconvolution inverts a motion or defocus PSF. NLM compares whole patches and runs on the Python backend because it is too slow in the browser."
+    "noise": "Noise adds a random term to every sample. Gaussian noise models sensor read noise, salt-and-pepper replaces isolated pixels, speckle is multiplicative, and Poisson noise follows photon counts. Restoration suppresses noise while keeping edges: median rejects outliers, bilateral weights neighbors by range, the local Wiener filter shrinks each pixel toward its neighborhood mean by the estimated noise variance, and deconvolution inverts a motion or defocus PSF. NLM compares whole patches and runs on the Python backend because it is too slow in the browser.",
+    "wavelet": "The discrete wavelet transform splits each level into a lowpass approximation and highpass details along rows then columns, producing approximation, horizontal, vertical, and diagonal bands at half resolution. Haar uses two taps; Daubechies-2 uses four and is smoother. Soft thresholding shrinks small detail coefficients to zero, which denoises while keeping strong edges. Reconstruction reverses the filter bank and returns the image."
   }
 }

@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useImageStore } from "../lib/imageStore";
 import { createIpWorker, type IpWorkerHandle } from "../lib/ipClient";
+import { CodecSection } from "./CodecSection";
 import { TheoryPanel } from "./TheoryPanel";
 
 const CHANNELS: JpegChannel[] = ["y", "cb", "cr"];
@@ -175,6 +176,13 @@ export function CompressionPanel() {
           </table>
         </div>
       )}
+
+      <details open>
+        <summary className="cursor-pointer text-[10px] uppercase tracking-[0.16em] text-slate">
+          {t("dock.codec.title")}
+        </summary>
+        <CodecSection />
+      </details>
 
       {result && (
         <details>
