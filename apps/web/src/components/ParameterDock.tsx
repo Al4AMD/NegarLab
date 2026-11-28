@@ -15,8 +15,11 @@ import { MorphologyPanel } from "./MorphologyPanel";
 import { NoisePanel } from "./NoisePanel";
 import { PointOpsPanel } from "./PointOpsPanel";
 import { SamplingPanel } from "./SamplingPanel";
+import { SecurityPanel } from "./SecurityPanel";
+import { SegmentationPanel } from "./SegmentationPanel";
 import { SpatialPanel } from "./SpatialPanel";
 import { TheoryPanel } from "./TheoryPanel";
+import { WaveletPanel } from "./WaveletPanel";
 
 const CHANNELS = ["luma", "r", "g", "b"] as const;
 type Channel = (typeof CHANNELS)[number];
@@ -33,6 +36,9 @@ const TABS = [
   "geometry",
   "halftone",
   "noise",
+  "wavelet",
+  "segment",
+  "security",
 ] as const;
 type Tab = (typeof TABS)[number];
 
@@ -191,6 +197,9 @@ export function ParameterDock() {
       {tab === "geometry" && <GeometryPanel />}
       {tab === "halftone" && <HalftonePanel />}
       {tab === "noise" && <NoisePanel />}
+      {tab === "wavelet" && <WaveletPanel />}
+      {tab === "segment" && <SegmentationPanel />}
+      {tab === "security" && <SecurityPanel />}
     </aside>
   );
 }
