@@ -40,6 +40,7 @@ Record direct dependencies and their licenses. Verify before adding; update this
 |---|---|---|
 | libjxl-tools (cjxl, djxl) | BSD-3-Clause | JPEG XL encode/decode |
 | libheif-examples (heif-enc, heif-dec) | LGPL-3.0 | HEIC encode/decode |
+| x265 (HEVC encoder linked by libheif) | GPL-2.0 | HEIC encoding |
 | libopenjp2-tools (opj_compress, opj_decompress) | BSD-2-Clause | JPEG 2000 encode/decode |
 
 ## Runtime images

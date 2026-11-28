@@ -72,7 +72,8 @@ def test_jxl_round_trip(app_factory):
 
 
 @pytest.mark.skipif(
-    shutil.which("heif-enc") is None or shutil.which("heif-dec") is None,
+    shutil.which("heif-enc") is None
+    or (shutil.which("heif-dec") is None and shutil.which("heif-convert") is None),
     reason="libheif tools are not installed",
 )
 def test_heic_round_trip(app_factory):

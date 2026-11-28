@@ -110,7 +110,8 @@ def decode_image(raw: bytes, fmt: str) -> bytes:
         if fmt == "jxl":
             _run([_require("djxl"), str(source), str(target)])
         elif fmt == "heic":
-            _run([_require("heif-dec"), str(source), str(target)])
+            decoder = "heif-dec" if shutil.which("heif-dec") else "heif-convert"
+            _run([_require(decoder), str(source), str(target)])
         else:
             _run([_require("opj_decompress"), "-i", str(source), "-o", str(target)])
         if not target.exists():
