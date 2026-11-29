@@ -32,7 +32,7 @@ def watershed(png: bytes, min_distance: int, threshold_scale: float) -> bytes:
     gray = cv2.cvtColor(bgr, cv2.COLOR_BGR2GRAY)
     _, binary = cv2.threshold(gray, 0, 255, cv2.THRESH_BINARY + cv2.THRESH_OTSU)
     distance = cv2.distanceTransform(binary, cv2.DIST_L2, 5)
-    maximum = float(distance.max())
+    maximum = cv2.minMaxLoc(distance)[1]
     cutoff = max(float(min_distance), threshold_scale * 0.5 * maximum)
     sure_foreground = (distance > cutoff).astype(np.uint8)
     kernel = np.ones((3, 3), np.uint8)
