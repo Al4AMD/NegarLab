@@ -33,7 +33,7 @@ Living status log. Update after every task; keep claims verified.
 - Web: worker RPC and clients for codecs, vision, ELA, and EXIF metadata; codec comparison inside Compression; Wavelet, Segment, and Security dock tabs with live previews, backend busy states, EXIF table, and bilingual theory; e2e exercises the browser-only paths with zero console errors.
 - Close-out: `pnpm check` (159 ip + 3 web tests, i18n 341 keys), API pytest (29 passed, 3 skipped), ruff/mypy, golden reproducibility, golden generator pytest (8), web build, Playwright e2e green. Docker build and runtime smoke green on `NEGARLAB_HTTP_PORT=8081` (health 200; JXL, HEIC, and J2K encode/decode 200; watershed 200 `image/png`). API image moved to `python:3.12-slim-bookworm` because trixie's libheif has no HEVC encoder; CI installs `libheif-plugin-x265`.
 - Decisions D15–D18 recorded.
-- Follow-up: HEIC decode on Ubuntu 26.04 needs `libheif-plugin-libde265` (CI now installs it); J2K encode caps the resolution count for small images; a missing codec plugin returns `503 codec_unavailable`. API tests now 31 passed, 3 skipped.
+- Follow-up: HEIC decode on Ubuntu 26.04 needs `libheif-plugin-libde265` (CI now installs it); J2K encode caps the resolution count for small images; a missing codec plugin returns `503 codec_unavailable`. API tests now 31 passed, 3 skipped. The API image moved to Ubuntu 24.04 so the HEVC encoder and decoder plugins are explicit dependencies instead of relying on a base image's built-in libde265.
 
 ### 2026-11-28 — W4
 

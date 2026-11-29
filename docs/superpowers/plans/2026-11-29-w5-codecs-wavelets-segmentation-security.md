@@ -1175,8 +1175,9 @@ D15–D18, and the verification evidence. Merge only when all checks are green.
   Compression, and Wavelet/Segment/Security tabs with bilingual theory.
 - Deviations:
   - HEIC decode tries `heif-dec` then `heif-convert`, because Debian bookworm
-    ships the latter name. The API image uses bookworm for HEVC support;
-    trixie's libheif has no HEVC encoder.
+    ships the latter name. The API image uses Ubuntu 24.04 with the
+    `libheif-plugin-x265` and `libheif-plugin-libde265` plugins; trixie's
+    libheif has no HEVC encoder.
   - The DCT "Difference" view uses the generic absolute ELA diff at scale 8
     because no separate DCT difference function was specified.
 - Verification evidence: `pnpm check` green (159 ip + 3 web tests, i18n 341
