@@ -70,7 +70,7 @@ Only Haar (2 taps) and Daubechies-2 (4 taps) ship, with periodic boundaries and 
 
 ## D17 — Codec subprocesses and failure behavior
 
-JXL uses `cjxl`/`djxl`, HEIC uses `heif-enc` plus `heif-dec` (fallback `heif-convert`), and J2K uses `opj_compress`/`opj_decompress`. JPEG and WebP use Pillow. Commands are fixed argument lists in a temporary directory with no shell, a 30 s timeout, and a 50 MiB output cap. J2K quality maps to ratio `max(1, round((100 − quality)/5 + 1))`. A missing binary returns `503 codec_unavailable`; a non-zero exit returns `500 codec_failed`. Rationale: real encoders without reimplementing them, and a clear UI message when a deployment lacks a tool. Consequence: HEIC needs an HEVC encoder; the Docker image uses Debian bookworm's libheif with x265, and CI installs `libheif-plugin-x265`.
+JXL uses `cjxl`/`djxl`, HEIC uses `heif-enc` plus `heif-dec` (fallback `heif-convert`), and J2K uses `opj_compress`/`opj_decompress`. JPEG and WebP use Pillow. Commands are fixed argument lists in a temporary directory with no shell, a 30 s timeout, and a 50 MiB output cap. J2K quality maps to ratio `max(1, round((100 − quality)/5 + 1))`, and the resolution count is capped by image size so small images encode. A missing binary returns `503 codec_unavailable`; a missing codec plugin (HEVC encoder or decoder) also returns `503`; any other non-zero exit returns `500 codec_failed`. Rationale: real encoders without reimplementing them, and a clear UI message when a deployment lacks a tool. Consequence: HEIC needs an HEVC encoder and decoder; the Docker image uses Debian bookworm's libheif with x265 and libde265, and CI installs `libheif-plugin-x265` and `libheif-plugin-libde265`.
 
 ## D18 — DCT watermark uses QIM on one coefficient
 

@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import io
+import math
 import shutil
 import subprocess
 import tempfile
@@ -34,9 +35,21 @@ def _run(command: list[str]) -> None:
     except subprocess.TimeoutExpired as exc:
         raise ApiError("codec_failed", 500, f"{Path(command[0]).name} timed out") from exc
     if result.returncode != 0:
-        lines = result.stderr.decode("utf-8", "replace").strip().splitlines()
+        stderr = result.stderr.decode("utf-8", "replace").strip()
+        lines = stderr.splitlines()
         detail = lines[-1][:200] if lines else "unknown error"
+        unavailable = ("No decoding plugin", "No encoding plugin", "No HEVC encoder")
+        if any(marker in stderr for marker in unavailable):
+            raise ApiError(
+                "codec_unavailable",
+                503,
+                f"{Path(command[0]).name} has no codec plugin: {detail}",
+            )
         raise ApiError("codec_failed", 500, f"{Path(command[0]).name} failed: {detail}")
+
+
+def _j2k_resolutions(width: int, height: int) -> int:
+    return max(1, min(6, int(math.log2(max(1, min(width, height)))) + 1))
 
 
 def _j2k_ratio(quality: int) -> int:
@@ -85,6 +98,8 @@ def encode_image(png: bytes, fmt: str, quality: int) -> bytes:
                         str(target),
                         "-r",
                         str(_j2k_ratio(quality)),
+                        "-n",
+                        str(_j2k_resolutions(*rgb.size)),
                         "-I",
                     ]
                 )

@@ -135,3 +135,24 @@ def test_codec_unavailable(app_factory, monkeypatch):
     response = _encode(client, "jxl")
     assert response.status_code == 503
     assert response.json()["error"]["code"] == "codec_unavailable"
+
+
+def test_codec_missing_plugin_is_unavailable(app_factory, monkeypatch):
+    client = TestClient(app_factory())
+    monkeypatch.setattr("negarlab_api.codecs.shutil.which", lambda _: "/usr/bin/heif-enc")
+
+    def fake_run(command, **_):
+        return subprocess.CompletedProcess(command, 1, b"", b"No HEVC encoder available.\n")
+
+    monkeypatch.setattr("negarlab_api.codecs.subprocess.run", fake_run)
+    response = _encode(client, "heic")
+    assert response.status_code == 503
+    assert response.json()["error"]["code"] == "codec_unavailable"
+
+
+def test_j2k_resolutions_fit_small_images():
+    from negarlab_api.codecs import _j2k_resolutions
+
+    assert _j2k_resolutions(1, 1) == 1
+    assert _j2k_resolutions(8, 8) == 4
+    assert _j2k_resolutions(512, 512) == 6
