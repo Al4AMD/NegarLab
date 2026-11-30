@@ -1,6 +1,7 @@
 import type { RgbaImage } from "@negarlab/ip";
 import { create } from "zustand";
 import { decodeImageBlob } from "./decodeImage";
+import { encodePng } from "./png";
 
 export const DEMO_IMAGES = [
   "zone-plate",
@@ -13,8 +14,10 @@ export type DemoName = (typeof DEMO_IMAGES)[number];
 
 interface ImageState {
   image: RgbaImage | null;
+  imageId: string | null;
   preview: RgbaImage | null;
   label: string | null;
+  metadata: Record<string, unknown> | null;
   loading: boolean;
   errorKey: string | null;
   selected: { x: number; y: number } | null;
@@ -22,22 +25,28 @@ interface ImageState {
   setPreview: (image: RgbaImage | null) => void;
   loadDemo: (name: DemoName) => Promise<void>;
   loadFile: (file: File) => Promise<void>;
+  ensureImageId: () => Promise<string | null>;
   clear: () => void;
 }
 
-async function ingestFile(file: File): Promise<string> {
+async function ingestFile(file: File): Promise<{ imageId: string; exif: Record<string, unknown> }> {
   const body = new FormData();
   body.append("file", file);
   const response = await fetch("/api/v1/ingest", { method: "POST", body });
   if (!response.ok) throw new Error("ingest_failed");
-  const summary = (await response.json()) as { image_id: string };
-  return summary.image_id;
+  const summary = (await response.json()) as {
+    image_id: string;
+    exif?: Record<string, unknown>;
+  };
+  return { imageId: summary.image_id, exif: summary.exif ?? {} };
 }
 
-export const useImageStore = create<ImageState>((set) => ({
+export const useImageStore = create<ImageState>((set, get) => ({
   image: null,
+  imageId: null,
   preview: null,
   label: null,
+  metadata: null,
   loading: false,
   errorKey: null,
   selected: null,
@@ -51,7 +60,15 @@ export const useImageStore = create<ImageState>((set) => ({
       const response = await fetch(`/demo/${name}.png`);
       if (!response.ok) throw new Error("demo_fetch_failed");
       const image = await decodeImageBlob(await response.blob());
-      set({ image, preview: null, label: `${name}.png`, loading: false, selected: null });
+      set({
+        image,
+        imageId: null,
+        preview: null,
+        label: `${name}.png`,
+        metadata: null,
+        loading: false,
+        selected: null,
+      });
     } catch {
       set({ loading: false, errorKey: "stage.errors.load" });
     }
@@ -60,21 +77,44 @@ export const useImageStore = create<ImageState>((set) => ({
   loadFile: async (file) => {
     set({ loading: true, errorKey: null });
     try {
-      const imageId = await ingestFile(file);
+      const { imageId, exif } = await ingestFile(file);
       const response = await fetch(`/api/v1/images/${imageId}`);
       if (!response.ok) throw new Error("image_fetch_failed");
       const image = await decodeImageBlob(await response.blob());
-      set({ image, preview: null, label: file.name, loading: false, selected: null });
+      set({
+        image,
+        imageId,
+        preview: null,
+        label: file.name,
+        metadata: { exif },
+        loading: false,
+        selected: null,
+      });
     } catch {
       set({ loading: false, errorKey: "stage.errors.upload" });
     }
   },
 
+  ensureImageId: async () => {
+    const { image, imageId } = get();
+    if (imageId) return imageId;
+    if (!image) return null;
+    const body = new FormData();
+    body.append("file", await encodePng(image), "image.png");
+    const response = await fetch("/api/v1/ingest", { method: "POST", body });
+    if (!response.ok) throw new Error("ingest_failed");
+    const nextId = ((await response.json()) as { image_id: string }).image_id;
+    set({ imageId: nextId });
+    return nextId;
+  },
+
   clear: () =>
     set({
       image: null,
+      imageId: null,
       preview: null,
       label: null,
+      metadata: null,
       loading: false,
       errorKey: null,
       selected: null,

@@ -7,13 +7,17 @@ from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.routing import APIRouter
 
+from .api.routes.codecs import router as codecs_router
 from .api.routes.denoise import router as denoise_router
 from .api.routes.health import router as health_router
 from .api.routes.images import router as images_router
 from .api.routes.jobs import router as jobs_router
+from .api.routes.ml import router as ml_router
+from .api.routes.vision import router as vision_router
 from .config import Settings, get_settings
 from .errors import ApiError, api_error_handler, validation_error_handler
 from .jobs import JobRegistry
+from .ml.tasks import MlService
 from .storage import Storage
 
 
@@ -26,7 +30,13 @@ async def _sweep_expired(storage: Storage, interval: float) -> None:
 def create_app(settings: Settings | None = None) -> FastAPI:
     settings = settings or get_settings()
     storage = Storage(settings.storage_dir, settings.ttl_minutes)
-    jobs = JobRegistry(settings.job_max_concurrency, settings.job_step_delay_ms)
+    ml = MlService(storage, settings)
+    jobs = JobRegistry(
+        settings.job_max_concurrency,
+        settings.job_step_delay_ms,
+        handlers=ml.handlers(),
+        validators=ml.validators(),
+    )
     interval = max(1.0, min(60.0, settings.ttl_minutes * 30.0))
 
     @asynccontextmanager
@@ -61,7 +71,10 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     api = APIRouter(prefix="/api/v1")
     api.include_router(health_router)
     api.include_router(images_router)
+    api.include_router(codecs_router)
     api.include_router(denoise_router)
+    api.include_router(vision_router)
+    api.include_router(ml_router)
     api.include_router(jobs_router)
     app.include_router(api)
     return app

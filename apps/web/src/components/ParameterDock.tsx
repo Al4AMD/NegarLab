@@ -3,6 +3,7 @@ import { useTranslation } from "react-i18next";
 import { useImageStore } from "../lib/imageStore";
 import { createIpWorker, type IpWorkerHandle } from "../lib/ipClient";
 import type { ImageAnalysis } from "../workers/ip.worker";
+import { AiPanel } from "./AiPanel";
 import { ColorPanel } from "./ColorPanel";
 import { CompressionPanel } from "./CompressionPanel";
 import { FrequencyPanel } from "./FrequencyPanel";
@@ -15,8 +16,11 @@ import { MorphologyPanel } from "./MorphologyPanel";
 import { NoisePanel } from "./NoisePanel";
 import { PointOpsPanel } from "./PointOpsPanel";
 import { SamplingPanel } from "./SamplingPanel";
+import { SecurityPanel } from "./SecurityPanel";
+import { SegmentationPanel } from "./SegmentationPanel";
 import { SpatialPanel } from "./SpatialPanel";
 import { TheoryPanel } from "./TheoryPanel";
+import { WaveletPanel } from "./WaveletPanel";
 
 const CHANNELS = ["luma", "r", "g", "b"] as const;
 type Channel = (typeof CHANNELS)[number];
@@ -33,6 +37,10 @@ const TABS = [
   "geometry",
   "halftone",
   "noise",
+  "wavelet",
+  "segment",
+  "security",
+  "ai",
 ] as const;
 type Tab = (typeof TABS)[number];
 
@@ -191,6 +199,10 @@ export function ParameterDock() {
       {tab === "geometry" && <GeometryPanel />}
       {tab === "halftone" && <HalftonePanel />}
       {tab === "noise" && <NoisePanel />}
+      {tab === "wavelet" && <WaveletPanel />}
+      {tab === "segment" && <SegmentationPanel />}
+      {tab === "security" && <SecurityPanel />}
+      {tab === "ai" && <AiPanel />}
     </aside>
   );
 }

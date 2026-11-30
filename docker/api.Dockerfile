@@ -1,4 +1,4 @@
-FROM python:3.12-slim
+FROM ubuntu:24.04
 
 COPY --from=ghcr.io/astral-sh/uv:0.12.23 /uv /bin/uv
 
@@ -7,7 +7,19 @@ ENV UV_COMPILE_BYTECODE=1 \
     PYTHONUNBUFFERED=1 \
     PATH="/app/.venv/bin:$PATH" \
     NEGARLAB_STORAGE_DIR=/data \
+    NEGARLAB_MODEL_DIR=/models \
     PYTHONPATH=/app/src
+
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends \
+        ca-certificates \
+        python3 \
+        libjxl-tools \
+        libheif-examples \
+        libheif-plugin-libde265 \
+        libheif-plugin-x265 \
+        libopenjp2-tools \
+    && rm -rf /var/lib/apt/lists/*
 
 WORKDIR /app
 
@@ -15,8 +27,9 @@ COPY apps/api/pyproject.toml apps/api/uv.lock ./
 RUN uv sync --frozen --no-dev
 
 COPY apps/api/src ./src
+COPY apps/api/scripts ./scripts
 
-RUN mkdir -p /data && chown 1000:1000 /data
+RUN mkdir -p /data /models && chown 1000:1000 /data /models
 
 USER 1000
 EXPOSE 8000

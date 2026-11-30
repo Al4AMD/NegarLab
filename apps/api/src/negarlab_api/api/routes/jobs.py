@@ -24,9 +24,7 @@ def get_jobs(request: Request) -> JobRegistry:
 
 
 @router.post("/jobs", status_code=202)
-async def create_job(
-    payload: JobCreate, jobs: JobRegistry = Depends(get_jobs)
-) -> dict[str, str]:
+async def create_job(payload: JobCreate, jobs: JobRegistry = Depends(get_jobs)) -> dict[str, str]:
     job_id = await jobs.submit(payload.task, payload.params)
     return {"job_id": job_id}
 

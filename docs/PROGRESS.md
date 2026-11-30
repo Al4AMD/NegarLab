@@ -9,21 +9,40 @@ Living status log. Update after every task; keep claims verified.
 | W2 | I04 spatial filters, I05 frequency domain | Done |
 | W3 | I09 compression, I10 quality metrics | Done |
 | W4 | I02 color spaces, I06 restoration, I07 morphology, I08 geometry, I11 color reduction/halftone | Done |
-| W5 | I12 segmentation, I13 security | Next |
-| W6 | I14 AI tools | Planned |
-| W7 | I15 education layer, I17 quality of life, polish and hardening | Planned |
+| W5 | I09 real codecs + wavelets, I12 segmentation/features, I13 security | Done |
+| W6 | I14 AI tools | Done |
+| W7 | I15 education layer, I17 quality of life, polish and hardening | Next |
 
 ## Next session
 
-**Start here:** W5 — I12 segmentation/features and I13 multimedia security. W4 is complete on `dev`.
+**Start here:** W7 — I15 education layer, I17 quality of life, polish and hardening. W6 is complete on `dev`.
 
 1. Pull, install, verify baseline: `git pull`, `pnpm install`, `pnpm check && pnpm test:api`.
-2. Read the spec sections for I12/I13 (`docs/superpowers/specs/2026-11-23-negarlab-design.md` §5) and the W5 row above.
-3. Write the W5 plan before coding.
-4. Keep real codec subprocesses (JXL/HEIC/J2K) behind their own task; record encoders and licenses in `docs/THIRD_PARTY.md` before adding them.
-5. Environment notes: `gh` is not installed (use the GitHub REST API); host port 8080 is occupied, so verify Docker on `NEGARLAB_HTTP_PORT=8081`.
+2. Read the spec section for I15/I17 (`docs/superpowers/specs/2026-11-23-negarlab-design.md` §5) and the W7 rows.
+3. Write the W7 plan, then execute tasks in order; record new decisions before deviating.
+4. Environment notes: `gh` is not installed (use the GitHub REST API); host port 8080 is occupied, so verify Docker on `NEGARLAB_HTTP_PORT=8081`.
+5. Model files are downloaded into `apps/api/models` (dev) or the `negarlab-models` volume (Docker) with `pnpm models --all`; ML tests need `NEGARLAB_RUN_ML_TESTS=1`.
 
 ## Log
+
+### 2026-11-30 — W6
+
+- W6 plan committed (`docs/superpowers/plans/2026-11-30-w6-ai-tools.md`); scope is I14 AI tools on CPU.
+- Nine models verified, pinned by revision and SHA-256, and recorded in `docs/MODELS.md`; total 253 MiB including the OCR wheel models.
+- API: ONNX Runtime model registry with size checks and a session cache; `GET /api/v1/ml/models`; stdlib downloader (`pnpm models`); job registry extended with handlers, validators, result payloads, error codes, and cancellation checks; nine ML jobs (super-resolution, denoise, background, MobileSAM, depth, classify, DETR, OCR, neural codec); submit-time `503 model_unavailable`; results stored as PNGs. 42 API tests passed, 4 skipped; 12 ML tests passed with the gate.
+- Web: `imageId` retention and upload-on-demand; typed job/model client; AI dock tab with nine tools, model status, progress/cancel, SAM click prompts, label/detection/OCR tables, codec metrics and rate–distortion chart, bilingual theory; e2e opens the tab with a mocked missing-model state.
+- Close-out: `pnpm check` (159 ip + 3 web tests, 378 i18n keys), API pytest, ruff/mypy, gated ML pytest, golden reproducibility, web build, Playwright e2e, Docker build and a Docker super-resolution job (2048×2048 PNG) green on `NEGARLAB_HTTP_PORT=8081`.
+- Decisions D19–D22 recorded. Deferred: colorization, inpainting, LPIPS, CompressAI/PyTorch, a real entropy coder, Persian OCR.
+
+### 2026-11-29 — W5
+
+- W5 plan committed (`docs/superpowers/plans/2026-11-29-w5-codecs-wavelets-segmentation-security.md`); scope is the full spec set I09 real codecs + wavelets, I12, I13.
+- `@negarlab/ip`: Haar and Daubechies-2 2D DWT with multi-level bands, soft thresholding, reconstruction, and band views; k-means, region growing, connected components; Hough lines and Harris corners; LSB steganography, DCT QIM watermarking, ELA diff; NumPy golden fixture `w5-codecs-wavelets-segmentation-security.json`; 159 ip tests green.
+- API: real codec endpoints `POST /api/v1/codecs/encode|decode` for JPEG, WebP, JXL, HEIC, J2K with 503 on missing binaries; synchronous vision endpoints for watershed, Hough circles, template matching, and ORB; 29 API tests green (3 codec cases skipped on the host because its tools are absent).
+- Web: worker RPC and clients for codecs, vision, ELA, and EXIF metadata; codec comparison inside Compression; Wavelet, Segment, and Security dock tabs with live previews, backend busy states, EXIF table, and bilingual theory; e2e exercises the browser-only paths with zero console errors.
+- Close-out: `pnpm check` (159 ip + 3 web tests, i18n 341 keys), API pytest (29 passed, 3 skipped), ruff/mypy, golden reproducibility, golden generator pytest (8), web build, Playwright e2e green. Docker build and runtime smoke green on `NEGARLAB_HTTP_PORT=8081` (health 200; JXL, HEIC, and J2K encode/decode 200; watershed 200 `image/png`). API image moved to `python:3.12-slim-bookworm` because trixie's libheif has no HEVC encoder; CI installs `libheif-plugin-x265`.
+- Decisions D15–D18 recorded.
+- Follow-up: HEIC decode on Ubuntu 26.04 needs `libheif-plugin-libde265` (CI now installs it); J2K encode caps the resolution count for small images; a missing codec plugin returns `503 codec_unavailable`. API tests now 31 passed, 3 skipped. The API image moved to Ubuntu 24.04 so the HEVC encoder and decoder plugins are explicit dependencies instead of relying on a base image's built-in libde265.
 
 ### 2026-11-28 — W4
 

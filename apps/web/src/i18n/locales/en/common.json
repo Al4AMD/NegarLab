@@ -116,7 +116,11 @@
       "morphology": "Morphology",
       "geometry": "Geometry",
       "halftone": "Halftone",
-      "noise": "Noise"
+      "noise": "Noise",
+      "wavelet": "Wavelet",
+      "segment": "Segment",
+      "security": "Security",
+      "ai": "AI"
     },
     "reset": "Reset preview",
     "point": {
@@ -209,6 +213,115 @@
       "levelShifted": "Level-shifted (x−128)",
       "zigzag": "Zigzag scan",
       "basis": "64 DCT basis images"
+    },
+    "codec": {
+      "title": "Real codecs",
+      "quality": "Codec quality",
+      "encode": "Encode and compare",
+      "working": "Encoding…",
+      "size": "Encoded size",
+      "psnr": "PSNR",
+      "ssim": "SSIM",
+      "unavailable": "This codec is not installed on the server.",
+      "failed": "The codec could not encode this image.",
+      "formats": {
+        "jpeg": "JPEG",
+        "webp": "WebP",
+        "jxl": "JXL",
+        "heic": "HEIC",
+        "j2k": "J2K"
+      }
+    },
+    "wavelet": {
+      "names": {
+        "haar": "Haar",
+        "db2": "Daubechies-2"
+      },
+      "levels": "Levels",
+      "threshold": "Threshold",
+      "views": {
+        "reconstructed": "Reconstructed",
+        "approximation": "Approximation",
+        "horizontal": "Horizontal",
+        "vertical": "Vertical",
+        "diagonal": "Diagonal"
+      },
+      "coefficients": "Coefficients",
+      "energy": "Detail energy",
+      "working": "Working…"
+    },
+    "segment": {
+      "modes": {
+        "kmeans": "k-means",
+        "region": "Region grow",
+        "components": "Components",
+        "hough": "Hough lines",
+        "harris": "Harris corners",
+        "watershed": "Watershed",
+        "circles": "Hough circles",
+        "template": "Template",
+        "orb": "ORB"
+      },
+      "clusters": "Clusters",
+      "clusterCount": "Cluster count",
+      "iterations": "Iterations",
+      "tolerance": "Tolerance",
+      "threshold": "Threshold",
+      "connectivity": "{{count}}-connected",
+      "votes": "Min votes",
+      "minLength": "Min length",
+      "response": "Response",
+      "minDistance": "Min distance",
+      "thresholdScale": "Threshold scale",
+      "accumulator": "Accumulator",
+      "minRadius": "Min radius",
+      "maxRadius": "Max radius",
+      "size": "Size",
+      "features": "Features",
+      "rotate": "Rotate",
+      "scale": "Scale",
+      "run": "Run on server",
+      "working": "Running…",
+      "done": "Done",
+      "area": "Area",
+      "count": "Components",
+      "largest": "Largest",
+      "lines": "Lines",
+      "corners": "Corners"
+    },
+    "security": {
+      "modes": {
+        "lsb": "LSB",
+        "dct": "DCT",
+        "ela": "ELA",
+        "exif": "EXIF"
+      },
+      "capacity": "Capacity",
+      "strength": "Strength",
+      "embed": "Embed",
+      "extract": "Extract",
+      "difference": "Difference",
+      "extracted": "Extracted",
+      "quality": "JPEG quality",
+      "scale": "Scale",
+      "analyze": "Analyze",
+      "working": "Working…",
+      "noExif": "No EXIF metadata is stored for this image.",
+      "yes": "Yes",
+      "no": "No",
+      "tooLarge": "The payload does not fit in this image.",
+      "noPayload": "No payload found.",
+      "failed": "The analysis failed.",
+      "exif": {
+        "make": "Camera make",
+        "model": "Camera model",
+        "datetime": "Date/time",
+        "exposure_time": "Exposure",
+        "f_number": "F-number",
+        "iso": "ISO",
+        "focal_length": "Focal length",
+        "gps_present": "GPS present"
+      }
     },
     "metrics": {
       "needPreview": "Apply an operation (for example JPEG compression) to create a comparison image.",
@@ -347,6 +460,53 @@
       "runNlm": "Denoise on server",
       "busy": "Running NLM…",
       "nlmFailed": "NLM failed. Is the API running?"
+    },
+    "ai": {
+      "tools": {
+        "superres": "Super-resolution",
+        "denoise": "Learned denoise",
+        "background": "Background",
+        "sam": "Click segment",
+        "depth": "Depth",
+        "classify": "Classify",
+        "detect": "Detect",
+        "ocr": "OCR",
+        "codec": "Neural codec"
+      },
+      "model": {
+        "checking": "Checking models…",
+        "missing": "Model files are missing.",
+        "hint": "Run pnpm models to download the ONNX files."
+      },
+      "run": "Run",
+      "cancel": "Cancel",
+      "running": "Running…",
+      "failed": "AI task failed.",
+      "sam": {
+        "positive": "Object",
+        "negative": "Background",
+        "clear": "Clear points",
+        "hint": "Click the image to add prompt points."
+      },
+      "step": "Quantization step",
+      "threshold": "Score threshold",
+      "labels": "Top labels",
+      "detections": "Detections",
+      "noDetections": "No objects above the threshold.",
+      "text": "Recognized text",
+      "noText": "No text found.",
+      "metrics": {
+        "bpp": "Bits per pixel",
+        "psnr": "PSNR",
+        "coverage": "Coverage",
+        "iou": "IoU"
+      },
+      "rd": "Rate–distortion",
+      "curve": {
+        "neural": "Neural",
+        "jpeg": "JPEG"
+      },
+      "note": "Runs on CPU through ONNX Runtime. Labels and boxes are model estimates."
     }
   },
   "transport": {
@@ -373,6 +533,10 @@
     "morphology": "Morphology probes the image with a structuring element. Erosion keeps pixels whose whole neighborhood fits the element; dilation expands bright regions. Opening removes small bright details, closing fills small dark gaps, and top-hat or black-hat expose details smaller than the element.",
     "geometry": "Geometric transforms map output pixels back through the inverse homography H to sample the source. Interpolation chooses how fractional coordinates combine neighbors: nearest is fast and blocky, bilinear smooth, bicubic and Lanczos sharper. A Gaussian pyramid repeatedly blurs and downsamples; a Laplacian pyramid stores the residual lost at each level, so multiscale blending can mix coarse and fine structure separately.",
     "halftone": "Halftoning trades spatial resolution for tonal resolution. Floyd–Steinberg diffuses each quantization error to future neighbors; ordered dithering compares the image to a Bayer threshold matrix. Palette reduction groups colors: median cut splits the color box with the widest range, while k-means iteratively moves centroids to the mean of their assigned pixels.",
-    "noise": "Noise adds a random term to every sample. Gaussian noise models sensor read noise, salt-and-pepper replaces isolated pixels, speckle is multiplicative, and Poisson noise follows photon counts. Restoration suppresses noise while keeping edges: median rejects outliers, bilateral weights neighbors by range, the local Wiener filter shrinks each pixel toward its neighborhood mean by the estimated noise variance, and deconvolution inverts a motion or defocus PSF. NLM compares whole patches and runs on the Python backend because it is too slow in the browser."
+    "noise": "Noise adds a random term to every sample. Gaussian noise models sensor read noise, salt-and-pepper replaces isolated pixels, speckle is multiplicative, and Poisson noise follows photon counts. Restoration suppresses noise while keeping edges: median rejects outliers, bilateral weights neighbors by range, the local Wiener filter shrinks each pixel toward its neighborhood mean by the estimated noise variance, and deconvolution inverts a motion or defocus PSF. NLM compares whole patches and runs on the Python backend because it is too slow in the browser.",
+    "wavelet": "The discrete wavelet transform splits each level into a lowpass approximation and highpass details along rows then columns, producing approximation, horizontal, vertical, and diagonal bands at half resolution. Haar uses two taps; Daubechies-2 uses four and is smoother. Soft thresholding shrinks small detail coefficients to zero, which denoises while keeping strong edges. Reconstruction reverses the filter bank and returns the image.",
+    "segment": "Segmentation groups pixels that belong together. k-means minimizes the sum of squared distances from each pixel to its cluster center, so it finds compact color regions but needs a cluster count. Region growing floods from a seed while neighbors stay within a color tolerance, so it follows connected areas. Connected components label bright regions after a threshold. Hough lines vote for every edge pixel in a (ρ, θ) accumulator and keep peaks; Harris corners score the local structure tensor and keep non-maximum responses.",
+    "security": "Steganography hides a payload; watermarking embeds a mark meant to survive. LSB writes one bit per color channel below the visible precision and prefixes a 32-bit length header. The DCT watermark quantizes one mid-frequency coefficient per 8×8 block with QIM, so detection reads the parity back; it repeats each bit three times across RGB for robustness. Error level analysis recompresses at a known JPEG quality and shows the absolute difference: manipulated regions often recompress differently, but ELA is forensic evidence, not proof.",
+    "ai": "A learned model maps an image to a task output using weights trained offline. Classification returns a probability for each class; detection adds boxes; segmentation returns a mask. Super-resolution and denoising reconstruct pixels, while the neural codec compresses a latent and estimates its rate from the entropy model. Every model here runs on CPU through ONNX Runtime."
   }
 }

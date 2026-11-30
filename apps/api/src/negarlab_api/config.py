@@ -18,6 +18,8 @@ class Settings(BaseSettings):
     cors_origins: list[str] = ["http://localhost:5173"]
     job_max_concurrency: int = 2
     job_step_delay_ms: int = 50
+    model_dir: Path = Path("models")
+    ml_threads: int = 2
 
 
 @lru_cache

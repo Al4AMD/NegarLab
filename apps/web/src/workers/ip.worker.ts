@@ -2,6 +2,8 @@ import type {
   ChromaMode,
   ColorBlindness,
   ColorSpace,
+  ComponentsResult,
+  CornerDetection,
   DeconvolutionOptions,
   FrequencyFilterOptions,
   GeometryOptions,
@@ -10,14 +12,20 @@ import type {
   JpegBlockStages,
   JpegChannel,
   JpegResult,
+  KMeansSegmentation,
+  LineDetection,
   LosslessReport,
   MetricsResult,
   MorphologyOp,
   NoiseKind,
   PaletteMethod,
   PaletteResult,
+  RegionGrowResult,
   RgbaImage,
   StructuringShape,
+  WaveletBandName,
+  WaveletDecomposition,
+  WaveletName,
   WhiteBalanceMethod,
 } from "@negarlab/ip";
 import {
@@ -31,7 +39,10 @@ import {
   clahe,
   colorSpaceView,
   compareMetrics,
+  connectedComponents,
   contrastStretch,
+  dctWatermarkDetect,
+  dctWatermarkEmbed,
   deconvolve,
   defocusBlur,
   equalize,
@@ -44,13 +55,19 @@ import {
   gaussianFilter,
   gaussianPyramid,
   halftone,
+  harrisCorners,
+  houghLines,
   jpegBlock as jpegBlockStages,
   jpegReconstruct,
+  kMeansSegment,
   laplacianImage,
   laplacianPyramid,
   logImage,
   logTransform,
   losslessReport,
+  lsbDifference,
+  lsbEmbed,
+  lsbExtract,
   lumaHistogram,
   meanFilter,
   medianFilter,
@@ -64,6 +81,7 @@ import {
   pyramidContactSheet,
   quantizeBits,
   reducePalette,
+  regionGrow,
   resizeNearest,
   rgbaToLuma,
   sharpenFilter,
@@ -75,6 +93,9 @@ import {
   threshold,
   transformImage,
   unsharpMask,
+  waveletBandView,
+  waveletDecompose,
+  waveletReconstruct,
   wienerDenoise,
 } from "@negarlab/ip";
 import * as Comlink from "comlink";
@@ -163,6 +184,25 @@ export type HalftoneRequest =
   | { kind: "halftone"; method: HalftoneMethod; matrixSize: number }
   | { kind: "palette"; colors: number; method: PaletteMethod; dither: boolean; seed: number };
 
+export type WaveletRequest =
+  | { kind: "decompose"; wavelet: WaveletName; levels: number }
+  | { kind: "reconstruct"; decomposition: WaveletDecomposition; threshold: number }
+  | { kind: "band"; decomposition: WaveletDecomposition; level: number; band: WaveletBandName };
+
+export type SegmentRequest =
+  | { kind: "kmeans"; clusters: number; iterations: number }
+  | { kind: "region"; seedX: number; seedY: number; tolerance: number; connectivity: 4 | 8 }
+  | { kind: "components"; threshold: number; connectivity: 4 | 8 }
+  | { kind: "hough"; threshold: number; minLength: number }
+  | { kind: "harris"; threshold: number; window: 3 | 5 };
+
+export type SecurityRequest =
+  | { kind: "lsb-embed"; text: string }
+  | { kind: "lsb-extract" }
+  | { kind: "lsb-difference"; embedded: RgbaImage }
+  | { kind: "dct-embed"; text: string; strength: number }
+  | { kind: "dct-detect"; strength: number };
+
 export interface RateDistortionPoint {
   quality: number;
   bpp: number;
@@ -200,6 +240,18 @@ export interface WorkerApi {
   ): RgbaImage;
   restore(image: RgbaImage, request: RestoreRequest): RgbaImage;
   applyHalftone(image: RgbaImage, request: HalftoneRequest): RgbaImage | PaletteResult;
+  wavelet(image: RgbaImage, request: WaveletRequest): RgbaImage | WaveletDecomposition;
+  segment(
+    image: RgbaImage,
+    request: SegmentRequest,
+  ):
+    | RgbaImage
+    | KMeansSegmentation
+    | RegionGrowResult
+    | ComponentsResult
+    | LineDetection
+    | CornerDetection;
+  security(image: RgbaImage, request: SecurityRequest): RgbaImage | string;
 }
 
 function applySpatialOp(image: RgbaImage, request: SpatialRequest): RgbaImage {
@@ -387,6 +439,49 @@ const api: WorkerApi = {
       return reducePalette(image, request.colors, request.method, request.dither, request.seed);
     }
     return halftone(image, request.method, request.matrixSize);
+  },
+  wavelet(image, request) {
+    if (request.kind === "decompose") {
+      return waveletDecompose(image, request.wavelet, request.levels);
+    }
+    if (request.kind === "reconstruct") {
+      return waveletReconstruct(request.decomposition, request.threshold);
+    }
+    return waveletBandView(request.decomposition, request.level, request.band);
+  },
+  segment(image, request) {
+    switch (request.kind) {
+      case "kmeans":
+        return kMeansSegment(image, request.clusters, request.iterations);
+      case "region":
+        return regionGrow(
+          image,
+          request.seedX,
+          request.seedY,
+          request.tolerance,
+          request.connectivity,
+        );
+      case "components":
+        return connectedComponents(image, request.threshold, request.connectivity);
+      case "hough":
+        return houghLines(image, request.threshold, request.minLength);
+      case "harris":
+        return harrisCorners(image, request.threshold, request.window);
+    }
+  },
+  security(image, request) {
+    switch (request.kind) {
+      case "lsb-embed":
+        return lsbEmbed(image, request.text);
+      case "lsb-extract":
+        return lsbExtract(image);
+      case "lsb-difference":
+        return lsbDifference(image, request.embedded);
+      case "dct-embed":
+        return dctWatermarkEmbed(image, request.text, request.strength);
+      case "dct-detect":
+        return dctWatermarkDetect(image, request.strength);
+    }
   },
   rateDistortion(image, qualities) {
     return qualities.slice(0, 10).map((quality) => {
