@@ -111,3 +111,7 @@ Every I01–I14 module has one lab sheet: objective, four steps, and a takeaway,
 ## D26 — Pipelines are a typed JSON union with a 12-stage cap
 
 `PipelineStage` is a discriminated union; `validatePipelineJson` accepts only `{version: 1, stages}` with exact keys and finite in-range numbers, and both validator and runner reject more than 12 stages. The panel runs at most a 1024 px working copy and reports the scale. Metrics compare each stage with the pipeline input and are null after a resize. Rationale: importable, testable, and bounded CPU work. Consequence: arbitrary plugins and branching graphs are out of scope.
+
+## D28 — Deployment is local-only and binds loopback
+
+The compose web port publishes `${NEGARLAB_BIND_ADDRESS:-127.0.0.1}:${NEGARLAB_HTTP_PORT:-8080}:80`. Rationale: the course runs the whole stack on the owner's machine; there is no public host, DNS, or TLS in the release. Consequence: the app is unreachable from the network by default. Setting `NEGARLAB_BIND_ADDRESS=0.0.0.0` opens LAN access, but the app has no accounts and serves plain HTTP, so that is limited to a trusted classroom network.
