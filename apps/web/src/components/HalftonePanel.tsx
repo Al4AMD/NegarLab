@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useImageStore } from "../lib/imageStore";
 import { createIpWorker, type IpWorkerHandle } from "../lib/ipClient";
+import { useLabParam } from "../lib/labStore";
 import type { HalftoneRequest } from "../workers/ip.worker";
 import { TheoryPanel } from "./TheoryPanel";
 
@@ -20,13 +21,21 @@ export function HalftonePanel() {
   const { t } = useTranslation();
   const image = useImageStore((state) => state.image);
   const setPreview = useImageStore((state) => state.setPreview);
-  const [mode, setMode] = useState<HalftoneMode>("halftone");
-  const [method, setMethod] = useState<HalftoneMethod>("floyd-steinberg");
-  const [matrixSize, setMatrixSize] = useState(4);
-  const [colors, setColors] = useState(8);
-  const [paletteMethod, setPaletteMethod] = useState<PaletteMethod>("median-cut");
-  const [dither, setDither] = useState(false);
-  const [seed, setSeed] = useState(1);
+  const [mode, setMode] = useLabParam("halftone", "mode", "halftone" as HalftoneMode);
+  const [method, setMethod] = useLabParam(
+    "halftone",
+    "method",
+    "floyd-steinberg" as HalftoneMethod,
+  );
+  const [matrixSize, setMatrixSize] = useLabParam("halftone", "matrixSize", 4);
+  const [colors, setColors] = useLabParam("halftone", "colors", 8);
+  const [paletteMethod, setPaletteMethod] = useLabParam(
+    "halftone",
+    "paletteMethod",
+    "median-cut" as PaletteMethod,
+  );
+  const [dither, setDither] = useLabParam("halftone", "dither", false);
+  const [seed, setSeed] = useLabParam("halftone", "seed", 1);
   const [swatches, setSwatches] = useState<Array<[number, number, number]>>([]);
   const [failed, setFailed] = useState(false);
   const workerRef = useRef<IpWorkerHandle | null>(null);

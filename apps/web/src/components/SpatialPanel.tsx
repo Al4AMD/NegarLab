@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useImageStore } from "../lib/imageStore";
 import { createIpWorker, type IpWorkerHandle } from "../lib/ipClient";
+import { useLabParam } from "../lib/labStore";
 import type { SpatialRequest } from "../workers/ip.worker";
 import { TheoryPanel } from "./TheoryPanel";
 
@@ -37,15 +38,15 @@ export function SpatialPanel() {
   const { t } = useTranslation();
   const image = useImageStore((state) => state.image);
   const setPreview = useImageStore((state) => state.setPreview);
-  const [op, setOp] = useState<SpatialKind>("none");
-  const [size, setSize] = useState(5);
-  const [sigma, setSigma] = useState(1);
-  const [radius, setRadius] = useState(2);
-  const [sigmaSpace, setSigmaSpace] = useState(2);
-  const [sigmaRange, setSigmaRange] = useState(0.1);
-  const [amount, setAmount] = useState(1);
-  const [low, setLow] = useState(0.08);
-  const [high, setHigh] = useState(0.2);
+  const [op, setOp] = useLabParam("spatial", "op", "none" as SpatialKind);
+  const [size, setSize] = useLabParam("spatial", "size", 5);
+  const [sigma, setSigma] = useLabParam("spatial", "sigma", 1);
+  const [radius, setRadius] = useLabParam("spatial", "radius", 2);
+  const [sigmaSpace, setSigmaSpace] = useLabParam("spatial", "sigmaSpace", 2);
+  const [sigmaRange, setSigmaRange] = useLabParam("spatial", "sigmaRange", 0.1);
+  const [amount, setAmount] = useLabParam("spatial", "amount", 1);
+  const [low, setLow] = useLabParam("spatial", "low", 0.08);
+  const [high, setHigh] = useLabParam("spatial", "high", 0.2);
   const [failed, setFailed] = useState(false);
   const workerRef = useRef<IpWorkerHandle | null>(null);
 

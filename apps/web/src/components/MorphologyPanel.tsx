@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useImageStore } from "../lib/imageStore";
 import { createIpWorker, type IpWorkerHandle } from "../lib/ipClient";
+import { useLabParam } from "../lib/labStore";
 import type { MorphologyRequest } from "../workers/ip.worker";
 import { TheoryPanel } from "./TheoryPanel";
 
@@ -14,18 +15,25 @@ export function MorphologyPanel() {
   const { t } = useTranslation();
   const image = useImageStore((state) => state.image);
   const setPreview = useImageStore((state) => state.setPreview);
-  const [op, setOp] = useState<MorphologyOp>("erode");
-  const [shape, setShape] = useState<StructuringShape>("rect");
-  const [size, setSize] = useState(3);
-  const [mask, setMask] = useState(() => Array.from(structuringElement(3, "rect").mask));
-  const [binary, setBinary] = useState(false);
-  const [threshold, setThreshold] = useState(128);
+  const [op, setOp] = useLabParam("morphology", "op", "erode" as MorphologyOp);
+  const [shape, setShape] = useLabParam("morphology", "shape", "rect" as StructuringShape);
+  const [size, setSize] = useLabParam("morphology", "size", 3);
+  const [mask, setMask] = useLabParam(
+    "morphology",
+    "mask",
+    Array.from(structuringElement(3, "rect").mask),
+  );
+  const [binary, setBinary] = useLabParam("morphology", "binary", false);
+  const [threshold, setThreshold] = useLabParam("morphology", "threshold", 128);
   const [failed, setFailed] = useState(false);
   const workerRef = useRef<IpWorkerHandle | null>(null);
+  const initialShape = useRef({ size, shape });
 
   useEffect(() => {
+    if (initialShape.current.size === size && initialShape.current.shape === shape) return;
+    initialShape.current = { size, shape };
     setMask(Array.from(structuringElement(size, shape).mask));
-  }, [size, shape]);
+  }, [size, shape, setMask]);
 
   useEffect(() => {
     if (!image) {

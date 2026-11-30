@@ -1,3 +1,4 @@
+import { useCallback } from "react";
 import { create } from "zustand";
 import type { Language } from "../i18n";
 import type { DemoName } from "./imageStore";
@@ -133,19 +134,30 @@ export const useLabStore = create<LabState>((set) => ({
     }),
 }));
 
+type ParamValue<T> = T extends number ? number : T extends boolean ? boolean : T;
+
 export function useLabParam<T extends JsonValue>(
   tab: Tab,
   key: string,
   fallback: T,
-): readonly [T, (next: T | ((previous: T) => T)) => void] {
+): readonly [
+  ParamValue<T>,
+  (next: ParamValue<T> | ((previous: ParamValue<T>) => ParamValue<T>)) => void,
+] {
   const value = useLabStore((state) => {
     const params = state.params[tab];
-    return params && key in params ? (params[key] as T) : fallback;
+    return params && key in params ? (params[key] as ParamValue<T>) : (fallback as ParamValue<T>);
   });
-  const setValue = (next: T | ((previous: T) => T)) => {
-    const params = useLabStore.getState().params[tab];
-    const current = params && key in params ? (params[key] as T) : fallback;
-    useLabStore.getState().setParam(tab, key, typeof next === "function" ? next(current) : next);
-  };
+  const setValue = useCallback(
+    (next: ParamValue<T> | ((previous: ParamValue<T>) => ParamValue<T>)) => {
+      const params = useLabStore.getState().params[tab];
+      const current =
+        params && key in params ? (params[key] as ParamValue<T>) : (fallback as ParamValue<T>);
+      useLabStore
+        .getState()
+        .setParam(tab, key, (typeof next === "function" ? next(current) : next) as JsonValue);
+    },
+    [tab, key, fallback],
+  );
   return [value, setValue] as const;
 }

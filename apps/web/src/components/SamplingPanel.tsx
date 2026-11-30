@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useImageStore } from "../lib/imageStore";
 import { createIpWorker, type IpWorkerHandle } from "../lib/ipClient";
+import { useLabParam } from "../lib/labStore";
 import type { OpRequest } from "../workers/ip.worker";
 import { TheoryPanel } from "./TheoryPanel";
 
@@ -9,8 +10,8 @@ export function SamplingPanel() {
   const { t } = useTranslation();
   const image = useImageStore((state) => state.image);
   const setPreview = useImageStore((state) => state.setPreview);
-  const [bits, setBits] = useState(8);
-  const [factor, setFactor] = useState(1);
+  const [bits, setBits] = useLabParam("sampling", "bits", 8);
+  const [factor, setFactor] = useLabParam("sampling", "factor", 1);
   const [failed, setFailed] = useState(false);
   const workerRef = useRef<IpWorkerHandle | null>(null);
 

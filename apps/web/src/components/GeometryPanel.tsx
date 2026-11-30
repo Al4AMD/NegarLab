@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useImageStore } from "../lib/imageStore";
 import { createIpWorker, type IpWorkerHandle } from "../lib/ipClient";
+import { useLabParam } from "../lib/labStore";
 import type { GeometryRequest } from "../workers/ip.worker";
 import { TheoryPanel } from "./TheoryPanel";
 
@@ -49,20 +50,24 @@ export function GeometryPanel() {
   const { t } = useTranslation();
   const image = useImageStore((state) => state.image);
   const setPreview = useImageStore((state) => state.setPreview);
-  const [mode, setMode] = useState<GeometryMode>("transform");
-  const [interpolation, setInterpolation] = useState<Interpolation>("bilinear");
-  const [scaleX, setScaleX] = useState(1);
-  const [scaleY, setScaleY] = useState(1);
-  const [rotate, setRotate] = useState(0);
-  const [translateX, setTranslateX] = useState(0);
-  const [translateY, setTranslateY] = useState(0);
-  const [shearX, setShearX] = useState(0);
-  const [shearY, setShearY] = useState(0);
-  const [perspectiveX, setPerspectiveX] = useState(0);
-  const [perspectiveY, setPerspectiveY] = useState(0);
-  const [levels, setLevels] = useState(3);
-  const [laplacian, setLaplacian] = useState(false);
-  const [mix, setMix] = useState(0.5);
+  const [mode, setMode] = useLabParam("geometry", "mode", "transform" as GeometryMode);
+  const [interpolation, setInterpolation] = useLabParam(
+    "geometry",
+    "interpolation",
+    "bilinear" as Interpolation,
+  );
+  const [scaleX, setScaleX] = useLabParam("geometry", "scaleX", 1);
+  const [scaleY, setScaleY] = useLabParam("geometry", "scaleY", 1);
+  const [rotate, setRotate] = useLabParam("geometry", "rotate", 0);
+  const [translateX, setTranslateX] = useLabParam("geometry", "translateX", 0);
+  const [translateY, setTranslateY] = useLabParam("geometry", "translateY", 0);
+  const [shearX, setShearX] = useLabParam("geometry", "shearX", 0);
+  const [shearY, setShearY] = useLabParam("geometry", "shearY", 0);
+  const [perspectiveX, setPerspectiveX] = useLabParam("geometry", "perspectiveX", 0);
+  const [perspectiveY, setPerspectiveY] = useLabParam("geometry", "perspectiveY", 0);
+  const [levels, setLevels] = useLabParam("geometry", "levels", 3);
+  const [laplacian, setLaplacian] = useLabParam("geometry", "laplacian", false);
+  const [mix, setMix] = useLabParam("geometry", "mix", 0.5);
   const [failed, setFailed] = useState(false);
   const workerRef = useRef<IpWorkerHandle | null>(null);
 

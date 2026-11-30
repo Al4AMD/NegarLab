@@ -155,17 +155,41 @@ test("bilingual shell, theme toggle, and worker system check", async ({ page }) 
   await expect(readout).toContainText("Mean");
   await expect(readout).toContainText(/\d+\.\d{4}/);
 
-  const beforeModule = page.url();
   await page.getByTestId("module-I04").click();
   await expect(page.getByTestId("tab-spatial")).toHaveAttribute("aria-pressed", "true");
   await expect(page).toHaveURL(/s=/);
-  await expect.poll(() => page.url()).not.toBe(beforeModule);
+  const readTab = () =>
+    JSON.parse(
+      Buffer.from(new URL(page.url()).searchParams.get("s") ?? "", "base64url").toString("utf8"),
+    ).tab;
+  await expect.poll(readTab).toBe("spatial");
   const shared = page.url();
   await page.reload();
   await expect(page.getByTestId("tab-spatial")).toHaveAttribute("aria-pressed", "true");
   await expect(page.getByTestId("stage-image")).toBeVisible();
   await page.goto(shared);
   await expect(page.getByTestId("stage-image")).toBeVisible();
+
+  await page.getByTestId("tab-spatial").click();
+  await page.getByTestId("spatial-gaussian").click();
+  const sigma = page.getByTestId("parameter-dock").locator('input[type="range"]').first();
+  await sigma.fill("2");
+  const readSigma = () =>
+    JSON.parse(
+      Buffer.from(new URL(page.url()).searchParams.get("s") ?? "", "base64url").toString("utf8"),
+    ).params?.spatial?.sigma;
+  await expect.poll(readSigma).toBe(2);
+  await page.reload();
+  await expect(page.getByTestId("spatial-gaussian")).toHaveAttribute("aria-pressed", "true");
+  await expect(
+    page.getByTestId("parameter-dock").locator('input[type="range"]').first(),
+  ).toHaveValue("2");
+  await page.keyboard.press("]");
+  await expect(page.getByTestId("tab-frequency")).toHaveAttribute("aria-pressed", "true");
+  await page.keyboard.press("?");
+  await expect(page.getByTestId("help-dialog")).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(page.getByTestId("help-dialog")).toBeHidden();
 
   expect(errors).toEqual([]);
 });

@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useImageStore } from "../lib/imageStore";
 import { createIpWorker, type IpWorkerHandle } from "../lib/ipClient";
+import { useLabParam } from "../lib/labStore";
 import { TheoryPanel } from "./TheoryPanel";
 
 type WaveletView = "reconstructed" | WaveletBandName;
@@ -20,10 +21,10 @@ export function WaveletPanel() {
   const { t } = useTranslation();
   const image = useImageStore((state) => state.image);
   const setPreview = useImageStore((state) => state.setPreview);
-  const [wavelet, setWavelet] = useState<WaveletName>("haar");
-  const [levels, setLevels] = useState(2);
-  const [threshold, setThreshold] = useState(0);
-  const [view, setView] = useState<WaveletView>("reconstructed");
+  const [wavelet, setWavelet] = useLabParam("wavelet", "wavelet", "haar" as WaveletName);
+  const [levels, setLevels] = useLabParam("wavelet", "levels", 2);
+  const [threshold, setThreshold] = useLabParam("wavelet", "threshold", 0);
+  const [view, setView] = useLabParam("wavelet", "view", "reconstructed" as WaveletView);
   const [decomposition, setDecomposition] = useState<WaveletDecomposition | null>(null);
   const [busy, setBusy] = useState(false);
   const [failed, setFailed] = useState(false);

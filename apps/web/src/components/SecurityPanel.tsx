@@ -4,6 +4,7 @@ import { useTranslation } from "react-i18next";
 import { errorLevelAnalysis } from "../lib/ela";
 import { useImageStore } from "../lib/imageStore";
 import { createIpWorker, type IpWorkerHandle } from "../lib/ipClient";
+import { useLabParam } from "../lib/labStore";
 import { TheoryPanel } from "./TheoryPanel";
 
 type SecurityMode = "lsb" | "dct" | "ela" | "exif";
@@ -25,11 +26,11 @@ export function SecurityPanel() {
   const image = useImageStore((state) => state.image);
   const metadata = useImageStore((state) => state.metadata);
   const setPreview = useImageStore((state) => state.setPreview);
-  const [mode, setMode] = useState<SecurityMode>("lsb");
-  const [text, setText] = useState("negarlab");
-  const [strength, setStrength] = useState(20);
-  const [quality, setQuality] = useState(75);
-  const [scale, setScale] = useState(8);
+  const [mode, setMode] = useLabParam("security", "mode", "lsb" as SecurityMode);
+  const [text, setText] = useLabParam<string>("security", "text", "negarlab");
+  const [strength, setStrength] = useLabParam("security", "strength", 20);
+  const [quality, setQuality] = useLabParam("security", "quality", 75);
+  const [scale, setScale] = useLabParam("security", "scale", 8);
   const [embedded, setEmbedded] = useState<RgbaImage | null>(null);
   const [extracted, setExtracted] = useState<string | null>(null);
   const [difference, setDifference] = useState<RgbaImage | null>(null);

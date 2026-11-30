@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useImageStore } from "../lib/imageStore";
 import { createIpWorker, type IpWorkerHandle } from "../lib/ipClient";
+import { useLabParam } from "../lib/labStore";
 import type { MetricsComparison, RateDistortionPoint } from "../workers/ip.worker";
 import { TheoryPanel } from "./TheoryPanel";
 
@@ -123,7 +124,7 @@ function RdChart({ points }: { points: RateDistortionPoint[] }) {
 export function MetricsPanel() {
   const { t } = useTranslation();
   const image = useImageStore((state) => state.image);
-  const [quality, setQuality] = useState(50);
+  const [quality, setQuality] = useLabParam("metrics", "quality", 50);
   const [comparison, setComparison] = useState<MetricsComparison | null>(null);
   const [points, setPoints] = useState<RateDistortionPoint[]>([]);
   const [failed, setFailed] = useState(false);

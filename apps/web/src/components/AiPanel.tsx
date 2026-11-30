@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { decodeImageBlob } from "../lib/decodeImage";
 import { useImageStore } from "../lib/imageStore";
+import { useLabParam } from "../lib/labStore";
 import {
   type CodecPoint,
   cancelJob,
@@ -73,16 +74,16 @@ export function AiPanel() {
   const image = useImageStore((state) => state.image);
   const ensureImageId = useImageStore((state) => state.ensureImageId);
   const setPreview = useImageStore((state) => state.setPreview);
-  const [tool, setTool] = useState<MlTask>("ml-superres");
+  const [tool, setTool] = useLabParam("ai", "tool", "ml-superres" as MlTask);
   const [models, setModels] = useState<MlModelStatus[] | null>(null);
   const [snapshot, setSnapshot] = useState<JobSnapshot | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [jobId, setJobId] = useState<string | null>(null);
   const [points, setPoints] = useState<PromptPoint[]>([]);
-  const [pointLabel, setPointLabel] = useState<0 | 1>(1);
-  const [step, setStep] = useState(1);
-  const [threshold, setThreshold] = useState(0.5);
+  const [pointLabel, setPointLabel] = useLabParam<0 | 1>("ai", "pointLabel", 1);
+  const [step, setStep] = useLabParam("ai", "step", 1);
+  const [threshold, setThreshold] = useLabParam("ai", "threshold", 0.5);
   const [previewUrl, setPreviewUrl] = useState<string | null>(null);
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
 
@@ -138,7 +139,7 @@ export function AiPanel() {
     const rect = canvas.getBoundingClientRect();
     const x = Math.round(((event.clientX - rect.left) / rect.width) * canvas.width);
     const y = Math.round(((event.clientY - rect.top) / rect.height) * canvas.height);
-    setPoints((previous) => [...previous, { x, y, label: pointLabel }]);
+    setPoints((previous) => [...previous, { x, y, label: pointLabel as 0 | 1 }]);
   }
 
   async function run() {

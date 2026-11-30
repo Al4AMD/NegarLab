@@ -10,9 +10,10 @@ import { ThemeToggle } from "./ThemeToggle";
 interface HeaderProps {
   theme: Theme;
   onToggleTheme: () => void;
+  onHelp: () => void;
 }
 
-export function Header({ theme, onToggleTheme }: HeaderProps) {
+export function Header({ theme, onToggleTheme, onHelp }: HeaderProps) {
   const { t, i18n } = useTranslation();
   const [shared, setShared] = useState<"idle" | "copied" | "failed">("idle");
 
@@ -43,6 +44,16 @@ export function Header({ theme, onToggleTheme }: HeaderProps) {
               ? t("header.shareFailed")
               : ""}
         </span>
+        <button
+          type="button"
+          onClick={onHelp}
+          aria-label={t("header.help")}
+          title={t("header.help")}
+          data-testid="help-open"
+          className="flex size-9 items-center justify-center rounded-sm border border-edge text-slate transition-colors hover:border-safelight hover:text-chalk"
+        >
+          ?
+        </button>
         <button
           type="button"
           onClick={() => void share()}

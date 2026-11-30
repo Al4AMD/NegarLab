@@ -1,9 +1,11 @@
-import { useEffect } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { useLabStore } from "../lib/labStore";
+import { useImageStore } from "../lib/imageStore";
+import { TABS, useLabStore } from "../lib/labStore";
 import type { Theme } from "../lib/theme";
-import { syncUrl } from "../lib/urlState";
+import { copyShareLink, syncUrl } from "../lib/urlState";
 import { Header } from "./Header";
+import { HelpDialog } from "./HelpDialog";
 import { ModuleRail } from "./ModuleRail";
 import { ParameterDock } from "./ParameterDock";
 import { Stage } from "./Stage";
@@ -40,15 +42,69 @@ function UrlSync({ theme }: { theme: Theme }) {
   return null;
 }
 
+function isTypingTarget(target: EventTarget | null): boolean {
+  if (!(target instanceof HTMLElement)) return false;
+  return (
+    target.isContentEditable ||
+    target.tagName === "INPUT" ||
+    target.tagName === "TEXTAREA" ||
+    target.tagName === "SELECT"
+  );
+}
+
 interface AppShellProps {
   theme: Theme;
   onToggleTheme: () => void;
 }
 
 export function AppShell({ theme, onToggleTheme }: AppShellProps) {
+  const { t, i18n } = useTranslation();
+  const [helpOpen, setHelpOpen] = useState(false);
+  const [status, setStatus] = useState("");
+  const language = i18n.resolvedLanguage === "en" ? "en" : "fa";
+
+  const copy = useCallback(async () => {
+    try {
+      await copyShareLink(language, theme);
+      setStatus(t("header.shareCopied"));
+    } catch {
+      setStatus(t("header.shareFailed"));
+    }
+    window.setTimeout(() => setStatus(""), 2000);
+  }, [language, theme, t]);
+
+  useEffect(() => {
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.defaultPrevented || event.metaKey || event.ctrlKey || event.altKey) return;
+      if (isTypingTarget(event.target)) return;
+      const store = useLabStore.getState();
+      if (event.key === "?") {
+        event.preventDefault();
+        setHelpOpen(true);
+      } else if (event.key === "[") {
+        event.preventDefault();
+        const index = TABS.indexOf(store.tab);
+        store.setTab(TABS[(index - 1 + TABS.length) % TABS.length] ?? store.tab);
+      } else if (event.key === "]") {
+        event.preventDefault();
+        const index = TABS.indexOf(store.tab);
+        store.setTab(TABS[(index + 1) % TABS.length] ?? store.tab);
+      } else if (event.key.toLowerCase() === "r") {
+        event.preventDefault();
+        store.clearParams(store.tab);
+        useImageStore.getState().setPreview(null);
+      } else if (event.key.toLowerCase() === "s") {
+        event.preventDefault();
+        void copy();
+      }
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [copy]);
+
   return (
     <div className="flex min-h-dvh flex-col" data-app-shell>
-      <Header theme={theme} onToggleTheme={onToggleTheme} />
+      <Header theme={theme} onToggleTheme={onToggleTheme} onHelp={() => setHelpOpen(true)} />
       <div className="grid min-h-0 flex-1 grid-cols-1 lg:grid-cols-[14rem_minmax(0,1fr)_18rem]">
         <ModuleRail />
         <Stage />
@@ -56,6 +112,10 @@ export function AppShell({ theme, onToggleTheme }: AppShellProps) {
       </div>
       <TransportBar />
       <UrlSync theme={theme} />
+      {helpOpen && <HelpDialog onClose={() => setHelpOpen(false)} />}
+      <span role="status" aria-live="polite" className="sr-only">
+        {status}
+      </span>
     </div>
   );
 }

@@ -14,7 +14,8 @@
     "languageLabel": "Switch language",
     "share": "Share",
     "shareCopied": "Link copied",
-    "shareFailed": "Copy failed"
+    "shareFailed": "Copy failed",
+    "help": "Keyboard shortcuts"
   },
   "rail": {
     "title": "Modules"
@@ -541,5 +542,19 @@
     "segment": "Segmentation groups pixels that belong together. k-means minimizes the sum of squared distances from each pixel to its cluster center, so it finds compact color regions but needs a cluster count. Region growing floods from a seed while neighbors stay within a color tolerance, so it follows connected areas. Connected components label bright regions after a threshold. Hough lines vote for every edge pixel in a (ρ, θ) accumulator and keep peaks; Harris corners score the local structure tensor and keep non-maximum responses.",
     "security": "Steganography hides a payload; watermarking embeds a mark meant to survive. LSB writes one bit per color channel below the visible precision and prefixes a 32-bit length header. The DCT watermark quantizes one mid-frequency coefficient per 8×8 block with QIM, so detection reads the parity back; it repeats each bit three times across RGB for robustness. Error level analysis recompresses at a known JPEG quality and shows the absolute difference: manipulated regions often recompress differently, but ELA is forensic evidence, not proof.",
     "ai": "A learned model maps an image to a task output using weights trained offline. Classification returns a probability for each class; detection adds boxes; segmentation returns a mask. Super-resolution and denoising reconstruct pixels, while the neural codec compresses a latent and estimates its rate from the entropy model. Every model here runs on CPU through ONNX Runtime."
+  },
+  "dialog": {
+    "close": "Close"
+  },
+  "shortcuts": {
+    "title": "Keyboard shortcuts",
+    "help": "Open this help",
+    "prevTab": "Previous tool",
+    "nextTab": "Next tool",
+    "lab": "Open the lab sheet",
+    "reset": "Reset the current tool",
+    "share": "Copy the share link",
+    "close": "Close the dialog",
+    "hint": "Shortcuts pause while you type in a field."
   }
 }
