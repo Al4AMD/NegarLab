@@ -4,8 +4,9 @@ import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useImageStore } from "../lib/imageStore";
 import { createIpWorker, type IpWorkerHandle } from "../lib/ipClient";
+import { useLabParam } from "../lib/labStore";
 import { CodecSection } from "./CodecSection";
-import { TheoryPanel } from "./TheoryPanel";
+import { Theory } from "./Theory";
 
 const CHANNELS: JpegChannel[] = ["y", "cb", "cr"];
 const CELL_KEYS = Array.from({ length: 64 }, (_, index) => `cell-${index}`);
@@ -35,12 +36,12 @@ export function CompressionPanel() {
   const { t } = useTranslation();
   const image = useImageStore((state) => state.image);
   const setPreview = useImageStore((state) => state.setPreview);
-  const [quality, setQuality] = useState(50);
+  const [quality, setQuality] = useLabParam("compression", "quality", 50);
   const [result, setResult] = useState<JpegResult | null>(null);
   const [report, setReport] = useState<LosslessReport | null>(null);
-  const [channel, setChannel] = useState<JpegChannel>("y");
-  const [blockX, setBlockX] = useState(0);
-  const [blockY, setBlockY] = useState(0);
+  const [channel, setChannel] = useLabParam("compression", "channel", "y" as JpegChannel);
+  const [blockX, setBlockX] = useLabParam("compression", "blockX", 0);
+  const [blockY, setBlockY] = useLabParam("compression", "blockY", 0);
   const [block, setBlock] = useState<JpegBlockStages | null>(null);
   const [failed, setFailed] = useState(false);
   const workerRef = useRef<IpWorkerHandle | null>(null);
@@ -317,7 +318,7 @@ export function CompressionPanel() {
         {t("dock.reset")}
       </button>
 
-      <TheoryPanel topic="compression" />
+      <Theory topic="compression" />
     </section>
   );
 }

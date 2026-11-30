@@ -20,6 +20,8 @@ import type {
   NoiseKind,
   PaletteMethod,
   PaletteResult,
+  PipelineResult,
+  PipelineStage,
   RegionGrowResult,
   RgbaImage,
   StructuringShape,
@@ -84,6 +86,7 @@ import {
   regionGrow,
   resizeNearest,
   rgbaToLuma,
+  runPipeline,
   sharpenFilter,
   simulateColorBlindness,
   sobelMagnitude,
@@ -212,6 +215,8 @@ export interface RateDistortionPoint {
 
 export interface WorkerApi {
   analyze(image: RgbaImage): ImageAnalysis;
+  residual(a: RgbaImage, b: RgbaImage): { image: RgbaImage; mean: number; max: number };
+  pipeline(image: RgbaImage, stages: PipelineStage[]): PipelineResult;
   applyOps(image: RgbaImage, ops: OpRequest[]): RgbaImage;
   applySpatial(image: RgbaImage, request: SpatialRequest): RgbaImage;
   spectrum(image: RgbaImage): SpectrumAnalysis;
@@ -310,6 +315,31 @@ function applyOp(image: RgbaImage, op: OpRequest): RgbaImage {
 }
 
 const api: WorkerApi = {
+  pipeline(image, stages) {
+    return runPipeline(image, stages);
+  },
+  residual(a, b) {
+    if (a.width !== b.width || a.height !== b.height) {
+      throw new Error("residual_size_mismatch");
+    }
+    const data = new Uint8ClampedArray(a.data.length);
+    let total = 0;
+    let max = 0;
+    for (let i = 0; i < a.data.length; i += 4) {
+      for (let channel = 0; channel < 3; channel += 1) {
+        const diff = Math.min(
+          255,
+          Math.abs((a.data[i + channel] ?? 0) - (b.data[i + channel] ?? 0)) * 4,
+        );
+        data[i + channel] = diff;
+        total += diff;
+        if (diff > max) max = diff;
+      }
+      data[i + 3] = 255;
+    }
+    const mean = total / Math.max(1, a.width * a.height * 3);
+    return { image: { width: a.width, height: a.height, data }, mean, max };
+  },
   analyze(image) {
     return {
       stats: planeStats(rgbaToLuma(image)),

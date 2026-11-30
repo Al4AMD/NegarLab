@@ -4,8 +4,9 @@ import { useTranslation } from "react-i18next";
 import { denoiseNlm } from "../lib/denoise";
 import { useImageStore } from "../lib/imageStore";
 import { createIpWorker, type IpWorkerHandle } from "../lib/ipClient";
+import { useLabParam } from "../lib/labStore";
 import type { RestoreRequest } from "../workers/ip.worker";
-import { TheoryPanel } from "./TheoryPanel";
+import { Theory } from "./Theory";
 
 type NoiseMode = "none" | NoiseKind;
 type BlurMode = "none" | "motion" | "defocus";
@@ -36,20 +37,20 @@ export function NoisePanel() {
   const { t } = useTranslation();
   const image = useImageStore((state) => state.image);
   const setPreview = useImageStore((state) => state.setPreview);
-  const [noiseKind, setNoiseKind] = useState<NoiseMode>("gaussian");
-  const [amount, setAmount] = useState(0.05);
-  const [seed, setSeed] = useState(1);
-  const [blurKind, setBlurKind] = useState<BlurMode>("none");
-  const [length, setLength] = useState(9);
-  const [angle, setAngle] = useState(0);
-  const [radius, setRadius] = useState(3);
-  const [view, setView] = useState<ViewMode>("noisy");
-  const [restore, setRestore] = useState<RestoreMode>("none");
-  const [sigmaSpace, setSigmaSpace] = useState(2);
-  const [sigmaRange, setSigmaRange] = useState(0.1);
-  const [denoiseStrength, setDenoiseStrength] = useState(0.02);
-  const [deconvStrength, setDeconvStrength] = useState(0.01);
-  const [nlmStrength, setNlmStrength] = useState(3);
+  const [noiseKind, setNoiseKind] = useLabParam("noise", "noiseKind", "gaussian" as NoiseMode);
+  const [amount, setAmount] = useLabParam("noise", "amount", 0.05);
+  const [seed, setSeed] = useLabParam("noise", "seed", 1);
+  const [blurKind, setBlurKind] = useLabParam("noise", "blurKind", "none" as BlurMode);
+  const [length, setLength] = useLabParam("noise", "length", 9);
+  const [angle, setAngle] = useLabParam("noise", "angle", 0);
+  const [radius, setRadius] = useLabParam("noise", "radius", 3);
+  const [view, setView] = useLabParam("noise", "view", "noisy" as ViewMode);
+  const [restore, setRestore] = useLabParam("noise", "restore", "none" as RestoreMode);
+  const [sigmaSpace, setSigmaSpace] = useLabParam("noise", "sigmaSpace", 2);
+  const [sigmaRange, setSigmaRange] = useLabParam("noise", "sigmaRange", 0.1);
+  const [denoiseStrength, setDenoiseStrength] = useLabParam("noise", "denoiseStrength", 0.02);
+  const [deconvStrength, setDeconvStrength] = useLabParam("noise", "deconvStrength", 0.01);
+  const [nlmStrength, setNlmStrength] = useLabParam("noise", "nlmStrength", 3);
   const [noisy, setNoisy] = useState<RgbaImage | null>(null);
   const [working, setWorking] = useState<RgbaImage | null>(null);
   const [restored, setRestored] = useState<RgbaImage | null>(null);
@@ -452,7 +453,7 @@ export function NoisePanel() {
         {t("dock.reset")}
       </button>
 
-      <TheoryPanel topic="noise" />
+      <Theory topic="noise" />
     </section>
   );
 }

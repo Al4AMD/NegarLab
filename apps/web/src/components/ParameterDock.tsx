@@ -1,11 +1,10 @@
-import { useEffect, useRef, useState } from "react";
+import { lazy, Suspense, useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useImageStore } from "../lib/imageStore";
 import { createIpWorker, type IpWorkerHandle } from "../lib/ipClient";
+import { TABS, useLabStore } from "../lib/labStore";
 import type { ImageAnalysis } from "../workers/ip.worker";
-import { AiPanel } from "./AiPanel";
 import { ColorPanel } from "./ColorPanel";
-import { CompressionPanel } from "./CompressionPanel";
 import { FrequencyPanel } from "./FrequencyPanel";
 import { GeometryPanel } from "./GeometryPanel";
 import { HalftonePanel } from "./HalftonePanel";
@@ -13,36 +12,31 @@ import { HistogramView } from "./HistogramView";
 import { Inspector } from "./Inspector";
 import { MetricsPanel } from "./MetricsPanel";
 import { MorphologyPanel } from "./MorphologyPanel";
-import { NoisePanel } from "./NoisePanel";
 import { PointOpsPanel } from "./PointOpsPanel";
 import { SamplingPanel } from "./SamplingPanel";
 import { SecurityPanel } from "./SecurityPanel";
-import { SegmentationPanel } from "./SegmentationPanel";
 import { SpatialPanel } from "./SpatialPanel";
-import { TheoryPanel } from "./TheoryPanel";
-import { WaveletPanel } from "./WaveletPanel";
+import { Theory } from "./Theory";
+
+const AiPanel = lazy(() => import("./AiPanel").then((module) => ({ default: module.AiPanel })));
+const CompressionPanel = lazy(() =>
+  import("./CompressionPanel").then((module) => ({ default: module.CompressionPanel })),
+);
+const NoisePanel = lazy(() =>
+  import("./NoisePanel").then((module) => ({ default: module.NoisePanel })),
+);
+const SegmentationPanel = lazy(() =>
+  import("./SegmentationPanel").then((module) => ({ default: module.SegmentationPanel })),
+);
+const WaveletPanel = lazy(() =>
+  import("./WaveletPanel").then((module) => ({ default: module.WaveletPanel })),
+);
+const PipelinePanel = lazy(() =>
+  import("./PipelinePanel").then((module) => ({ default: module.PipelinePanel })),
+);
 
 const CHANNELS = ["luma", "r", "g", "b"] as const;
 type Channel = (typeof CHANNELS)[number];
-const TABS = [
-  "inspect",
-  "point",
-  "sampling",
-  "spatial",
-  "frequency",
-  "compression",
-  "metrics",
-  "color",
-  "morphology",
-  "geometry",
-  "halftone",
-  "noise",
-  "wavelet",
-  "segment",
-  "security",
-  "ai",
-] as const;
-type Tab = (typeof TABS)[number];
 
 function channelIndex(channel: Channel): 0 | 1 | 2 {
   return channel === "r" ? 0 : channel === "g" ? 1 : 2;
@@ -53,7 +47,8 @@ export function ParameterDock() {
   const source = useImageStore((state) => state.image);
   const preview = useImageStore((state) => state.preview);
   const selected = useImageStore((state) => state.selected);
-  const [tab, setTab] = useState<Tab>("inspect");
+  const tab = useLabStore((state) => state.tab);
+  const setTab = useLabStore((state) => state.setTab);
   const image = preview ?? source;
   const [analysis, setAnalysis] = useState<ImageAnalysis | null>(null);
   const [channel, setChannel] = useState<Channel>("luma");
@@ -184,7 +179,7 @@ export function ParameterDock() {
             </h3>
             <Inspector image={image} selected={selected} />
           </section>
-          <TheoryPanel topic="inspect" />
+          <Theory topic="inspect" />
         </>
       )}
 
@@ -192,17 +187,26 @@ export function ParameterDock() {
       {tab === "sampling" && <SamplingPanel />}
       {tab === "spatial" && <SpatialPanel />}
       {tab === "frequency" && <FrequencyPanel />}
-      {tab === "compression" && <CompressionPanel />}
+      <Suspense
+        fallback={
+          <p role="status" data-testid="dock-lazy-status" className="text-xs text-slate">
+            {t("dock.loadingModule")}
+          </p>
+        }
+      >
+        {tab === "compression" && <CompressionPanel />}
+        {tab === "noise" && <NoisePanel />}
+        {tab === "wavelet" && <WaveletPanel />}
+        {tab === "segment" && <SegmentationPanel />}
+        {tab === "ai" && <AiPanel />}
+        {tab === "pipeline" && <PipelinePanel />}
+      </Suspense>
       {tab === "metrics" && <MetricsPanel />}
       {tab === "color" && <ColorPanel />}
       {tab === "morphology" && <MorphologyPanel />}
       {tab === "geometry" && <GeometryPanel />}
       {tab === "halftone" && <HalftonePanel />}
-      {tab === "noise" && <NoisePanel />}
-      {tab === "wavelet" && <WaveletPanel />}
-      {tab === "segment" && <SegmentationPanel />}
       {tab === "security" && <SecurityPanel />}
-      {tab === "ai" && <AiPanel />}
     </aside>
   );
 }

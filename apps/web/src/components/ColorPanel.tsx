@@ -2,8 +2,9 @@ import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useImageStore } from "../lib/imageStore";
 import { createIpWorker, type IpWorkerHandle } from "../lib/ipClient";
+import { useLabParam } from "../lib/labStore";
 import type { ColorRequest } from "../workers/ip.worker";
-import { TheoryPanel } from "./TheoryPanel";
+import { Theory } from "./Theory";
 
 type ColorMode = "space" | "subsample" | "colorblind" | "balance";
 
@@ -24,13 +25,21 @@ export function ColorPanel() {
   const { t } = useTranslation();
   const image = useImageStore((state) => state.image);
   const setPreview = useImageStore((state) => state.setPreview);
-  const [mode, setMode] = useState<ColorMode>("space");
-  const [space, setSpace] = useState<ColorSpace>("hsv");
-  const [channel, setChannel] = useState(-1);
-  const [chroma, setChroma] = useState<(typeof CHROMA)[number]>("4:2:0");
-  const [deficiency, setDeficiency] = useState<(typeof DEFICIENCIES)[number]>("deuteranopia");
-  const [severity, setSeverity] = useState(1);
-  const [balance, setBalance] = useState<(typeof BALANCE)[number]>("gray-world");
+  const [mode, setMode] = useLabParam("color", "mode", "space" as ColorMode);
+  const [space, setSpace] = useLabParam("color", "space", "hsv" as ColorSpace);
+  const [channel, setChannel] = useLabParam("color", "channel", -1);
+  const [chroma, setChroma] = useLabParam<(typeof CHROMA)[number]>("color", "chroma", "4:2:0");
+  const [deficiency, setDeficiency] = useLabParam<(typeof DEFICIENCIES)[number]>(
+    "color",
+    "deficiency",
+    "deuteranopia",
+  );
+  const [severity, setSeverity] = useLabParam("color", "severity", 1);
+  const [balance, setBalance] = useLabParam<(typeof BALANCE)[number]>(
+    "color",
+    "balance",
+    "gray-world",
+  );
   const [failed, setFailed] = useState(false);
   const workerRef = useRef<IpWorkerHandle | null>(null);
 
@@ -239,7 +248,7 @@ export function ColorPanel() {
         {t("dock.reset")}
       </button>
 
-      <TheoryPanel topic="color" />
+      <Theory topic="color" />
     </section>
   );
 }

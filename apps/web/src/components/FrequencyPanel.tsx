@@ -3,9 +3,10 @@ import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useImageStore } from "../lib/imageStore";
 import { createIpWorker, type IpWorkerHandle } from "../lib/ipClient";
+import { useLabParam } from "../lib/labStore";
 import type { SpectrumAnalysis } from "../workers/ip.worker";
 import { SpectrumView } from "./SpectrumView";
-import { TheoryPanel } from "./TheoryPanel";
+import { Theory } from "./Theory";
 
 const KINDS: FrequencyKind[] = ["low", "high", "band", "notch"];
 const FAMILIES: FrequencyFamily[] = ["ideal", "butterworth", "gaussian"];
@@ -15,23 +16,25 @@ export function FrequencyPanel() {
   const image = useImageStore((state) => state.image);
   const setPreview = useImageStore((state) => state.setPreview);
   const [spectrum, setSpectrum] = useState<SpectrumAnalysis | null>(null);
-  const [mode, setMode] = useState<"magnitude" | "phase">("magnitude");
-  const [kind, setKind] = useState<FrequencyKind>("low");
-  const [family, setFamily] = useState<FrequencyFamily>("gaussian");
-  const [cutoff, setCutoff] = useState(0.25);
-  const [bandWidth, setBandWidth] = useState(0.2);
-  const [order, setOrder] = useState(2);
-  const [notchX, setNotchX] = useState(0.35);
-  const [notchY, setNotchY] = useState(0.35);
-  const [notchRadius, setNotchRadius] = useState(0.15);
-  const [applied, setApplied] = useState(false);
+  const [mode, setMode] = useLabParam<"magnitude" | "phase">("frequency", "mode", "magnitude");
+  const [kind, setKind] = useLabParam("frequency", "kind", "low" as FrequencyKind);
+  const [family, setFamily] = useLabParam("frequency", "family", "gaussian" as FrequencyFamily);
+  const [cutoff, setCutoff] = useLabParam("frequency", "cutoff", 0.25);
+  const [bandWidth, setBandWidth] = useLabParam("frequency", "bandWidth", 0.2);
+  const [order, setOrder] = useLabParam("frequency", "order", 2);
+  const [notchX, setNotchX] = useLabParam("frequency", "notchX", 0.35);
+  const [notchY, setNotchY] = useLabParam("frequency", "notchY", 0.35);
+  const [notchRadius, setNotchRadius] = useLabParam("frequency", "notchRadius", 0.15);
+  const [applied, setApplied] = useLabParam("frequency", "applied", false);
   const [failed, setFailed] = useState(false);
   const workerRef = useRef<IpWorkerHandle | null>(null);
+  const hadImage = useRef(false);
 
   useEffect(() => {
     setSpectrum(null);
-    setApplied(false);
     setPreview(null);
+    if (image && hadImage.current) setApplied(false);
+    if (image) hadImage.current = true;
     if (!image) return;
     let cancelled = false;
     workerRef.current ??= createIpWorker();
@@ -46,7 +49,7 @@ export function FrequencyPanel() {
     return () => {
       cancelled = true;
     };
-  }, [image, setPreview]);
+  }, [image, setPreview, setApplied]);
 
   useEffect(() => {
     if (!image || !applied) return;
@@ -282,7 +285,7 @@ export function FrequencyPanel() {
         </button>
       </div>
 
-      <TheoryPanel topic="frequency" />
+      <Theory topic="frequency" />
     </section>
   );
 }

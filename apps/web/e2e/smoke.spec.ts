@@ -36,6 +36,10 @@ test("bilingual shell, theme toggle, and worker system check", async ({ page }) 
   );
 
   await page.goto("/");
+  const sharedState = () =>
+    JSON.parse(
+      Buffer.from(new URL(page.url()).searchParams.get("s") ?? "", "base64url").toString("utf8"),
+    ) as { tab: string; module: string; params?: Record<string, Record<string, unknown>> };
   const html = page.locator("html");
   await expect(html).toHaveAttribute("lang", "fa");
   await expect(html).toHaveAttribute("dir", "rtl");
@@ -154,6 +158,86 @@ test("bilingual shell, theme toggle, and worker system check", async ({ page }) 
   await expect(readout).toBeVisible();
   await expect(readout).toContainText("Mean");
   await expect(readout).toContainText(/\d+\.\d{4}/);
+
+  await page.getByTestId("module-I04").click();
+  await expect(page.getByTestId("tab-spatial")).toHaveAttribute("aria-pressed", "true");
+  await expect(page).toHaveURL(/s=/);
+  await expect.poll(() => sharedState().tab).toBe("spatial");
+  const shared = page.url();
+  await page.reload();
+  await expect(page.getByTestId("tab-spatial")).toHaveAttribute("aria-pressed", "true");
+  await expect(page.getByTestId("stage-image")).toBeVisible();
+  await page.goto(shared);
+  await expect(page.getByTestId("stage-image")).toBeVisible();
+
+  await page.getByTestId("tab-spatial").click();
+  await page.getByTestId("spatial-gaussian").click();
+  const sigma = page.getByTestId("parameter-dock").locator('input[type="range"]').first();
+  await sigma.fill("2");
+  await expect.poll(() => sharedState().params?.spatial?.sigma).toBe(2);
+  await page.reload();
+  await expect(page.getByTestId("spatial-gaussian")).toHaveAttribute("aria-pressed", "true");
+  await expect(
+    page.getByTestId("parameter-dock").locator('input[type="range"]').first(),
+  ).toHaveValue("2");
+  await page.keyboard.press("]");
+  await expect(page.getByTestId("tab-frequency")).toHaveAttribute("aria-pressed", "true");
+  await page.keyboard.press("?");
+  await expect(page.getByTestId("help-dialog")).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(page.getByTestId("help-dialog")).toBeHidden();
+
+  await page.getByTestId("module-I01").click();
+  await expect.poll(() => sharedState().module).toBe("I01");
+  await page.getByTestId("lab-open").click();
+  await expect(page.getByTestId("lab-sheet")).toBeVisible();
+  await expect(page.getByTestId("lab-sheet")).toContainText("Resolution wedge");
+  await expect(page.getByTestId("lab-step-4")).toBeVisible();
+  await page.getByTestId("lab-step-2").check();
+  await page.reload();
+  await page.getByTestId("lab-open").click();
+  await expect(page.getByTestId("lab-step-2")).toBeChecked();
+  await page.getByTestId("lab-open-tool").click();
+  await expect(page.getByTestId("tab-inspect")).toHaveAttribute("aria-pressed", "true");
+
+  await page.getByTestId("module-I04").click();
+  await page.getByTestId("lab-open").click();
+  await expect(page.getByTestId("lab-sheet")).toContainText("Zone plate");
+  await page.getByTestId("lab-open-tool").click();
+  await expect(page.getByTestId("tab-spatial")).toHaveAttribute("aria-pressed", "true");
+
+  await page.getByTestId("tab-point").click();
+  await page.getByTestId("op-equalize").click();
+  await expect(page.getByTestId("stage-preview")).toBeVisible();
+  await page.getByTestId("stage-compare-split").click();
+  await expect(page.getByTestId("compare-divider")).toBeVisible();
+  await page.getByTestId("compare-divider").press("ArrowLeft");
+  await expect(page.getByTestId("compare-divider")).toHaveAttribute("aria-valuenow", "48");
+  await page.getByTestId("stage-compare-residual").click();
+  await expect(page.getByTestId("stage-residual")).toBeVisible();
+  await page.getByTestId("stage-compare-off").click();
+  await expect(page.getByTestId("stage-residual")).toHaveCount(0);
+
+  await page.getByTestId("tab-pipeline").click();
+  await page.getByTestId("pipeline-add").click();
+  await page.getByTestId("pipeline-add").click();
+  await expect(page.getByTestId("pipeline-stage")).toHaveCount(2);
+  await page.getByTestId("pipeline-run").click();
+  await expect(page.getByTestId("pipeline-metrics")).toBeVisible();
+  await expect(page.getByTestId("pipeline-metrics")).toContainText("PSNR");
+  await page.getByTestId("pipeline-remove").last().click();
+  await expect(page.getByTestId("pipeline-stage")).toHaveCount(1);
+
+  await page.getByTestId("report-open").click();
+  await expect(page.getByTestId("report-sheet")).toBeVisible();
+  await expect(page.getByTestId("report-sheet")).toContainText("Lab report");
+  await expect(page.getByTestId("report-sheet")).toContainText("NegarLab");
+  const download = page.waitForEvent("download");
+  await page.getByTestId("report-download").click();
+  expect((await download).suggestedFilename()).toBe("negarlab-report.png");
+  await expect(page.getByTestId("report-print")).toBeVisible();
+  await page.getByTestId("report-close").click();
+  await expect(page.getByTestId("report-sheet")).toHaveCount(0);
 
   expect(errors).toEqual([]);
 });

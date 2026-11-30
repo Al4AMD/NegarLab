@@ -10,9 +10,10 @@ import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useImageStore } from "../lib/imageStore";
 import { createIpWorker, type IpWorkerHandle } from "../lib/ipClient";
+import { useLabParam } from "../lib/labStore";
 import { runVision, type VisionRequest } from "../lib/vision";
 import type { SegmentRequest } from "../workers/ip.worker";
-import { TheoryPanel } from "./TheoryPanel";
+import { Theory } from "./Theory";
 
 type SegmentMode =
   | "kmeans"
@@ -47,30 +48,30 @@ export function SegmentationPanel() {
   const { t } = useTranslation();
   const image = useImageStore((state) => state.image);
   const setPreview = useImageStore((state) => state.setPreview);
-  const [mode, setMode] = useState<SegmentMode>("kmeans");
-  const [clusters, setClusters] = useState(3);
-  const [iterations, setIterations] = useState(4);
-  const [seedX, setSeedX] = useState(0);
-  const [seedY, setSeedY] = useState(0);
-  const [tolerance, setTolerance] = useState(0.1);
-  const [threshold, setThreshold] = useState(128);
-  const [connectivity, setConnectivity] = useState<4 | 8>(4);
-  const [houghThreshold, setHoughThreshold] = useState(60);
-  const [minLength, setMinLength] = useState(0.3);
-  const [harrisThreshold, setHarrisThreshold] = useState(0.05);
-  const [harrisWindow, setHarrisWindow] = useState<3 | 5>(3);
-  const [minDistance, setMinDistance] = useState(5);
-  const [thresholdScale, setThresholdScale] = useState(1);
-  const [minDist, setMinDist] = useState(20);
-  const [param2, setParam2] = useState(30);
-  const [minRadius, setMinRadius] = useState(1);
-  const [maxRadius, setMaxRadius] = useState(200);
-  const [templateX, setTemplateX] = useState(0);
-  const [templateY, setTemplateY] = useState(0);
-  const [templateSize, setTemplateSize] = useState(32);
-  const [nfeatures, setNfeatures] = useState(500);
-  const [rotate, setRotate] = useState(15);
-  const [scale, setScale] = useState(1);
+  const [mode, setMode] = useLabParam("segment", "mode", "kmeans" as SegmentMode);
+  const [clusters, setClusters] = useLabParam("segment", "clusters", 3);
+  const [iterations, setIterations] = useLabParam("segment", "iterations", 4);
+  const [seedX, setSeedX] = useLabParam("segment", "seedX", 0);
+  const [seedY, setSeedY] = useLabParam("segment", "seedY", 0);
+  const [tolerance, setTolerance] = useLabParam("segment", "tolerance", 0.1);
+  const [threshold, setThreshold] = useLabParam("segment", "threshold", 128);
+  const [connectivity, setConnectivity] = useLabParam<4 | 8>("segment", "connectivity", 4);
+  const [houghThreshold, setHoughThreshold] = useLabParam("segment", "houghThreshold", 60);
+  const [minLength, setMinLength] = useLabParam("segment", "minLength", 0.3);
+  const [harrisThreshold, setHarrisThreshold] = useLabParam("segment", "harrisThreshold", 0.05);
+  const [harrisWindow, setHarrisWindow] = useLabParam<3 | 5>("segment", "harrisWindow", 3);
+  const [minDistance, setMinDistance] = useLabParam("segment", "minDistance", 5);
+  const [thresholdScale, setThresholdScale] = useLabParam("segment", "thresholdScale", 1);
+  const [minDist, setMinDist] = useLabParam("segment", "minDist", 20);
+  const [param2, setParam2] = useLabParam("segment", "param2", 30);
+  const [minRadius, setMinRadius] = useLabParam("segment", "minRadius", 1);
+  const [maxRadius, setMaxRadius] = useLabParam("segment", "maxRadius", 200);
+  const [templateX, setTemplateX] = useLabParam("segment", "templateX", 0);
+  const [templateY, setTemplateY] = useLabParam("segment", "templateY", 0);
+  const [templateSize, setTemplateSize] = useLabParam("segment", "templateSize", 32);
+  const [nfeatures, setNfeatures] = useLabParam("segment", "nfeatures", 500);
+  const [rotate, setRotate] = useLabParam("segment", "rotate", 15);
+  const [scale, setScale] = useLabParam("segment", "scale", 1);
   const [kmeans, setKmeans] = useState<KMeansSegmentation | null>(null);
   const [region, setRegion] = useState<RegionGrowResult | null>(null);
   const [components, setComponents] = useState<ComponentsResult | null>(null);
@@ -93,12 +94,12 @@ export function SegmentationPanel() {
           mode === "kmeans"
             ? { kind: "kmeans", clusters, iterations }
             : mode === "region"
-              ? { kind: "region", seedX, seedY, tolerance, connectivity }
+              ? { kind: "region", seedX, seedY, tolerance, connectivity: connectivity as 4 | 8 }
               : mode === "components"
-                ? { kind: "components", threshold, connectivity }
+                ? { kind: "components", threshold, connectivity: connectivity as 4 | 8 }
                 : mode === "hough"
                   ? { kind: "hough", threshold: houghThreshold, minLength }
-                  : { kind: "harris", threshold: harrisThreshold, window: harrisWindow };
+                  : { kind: "harris", threshold: harrisThreshold, window: harrisWindow as 3 | 5 };
         const result = await api.segment(image, request);
         if (cancelled) return;
         if ("centers" in result) {
@@ -581,7 +582,7 @@ export function SegmentationPanel() {
         {t("dock.reset")}
       </button>
 
-      <TheoryPanel topic="segment" />
+      <Theory topic="segment" />
     </section>
   );
 }

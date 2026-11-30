@@ -1,6 +1,7 @@
 import type { RgbaImage } from "@negarlab/ip";
 import { create } from "zustand";
 import { decodeImageBlob } from "./decodeImage";
+import { useLabStore } from "./labStore";
 import { encodePng } from "./png";
 
 export const DEMO_IMAGES = [
@@ -69,7 +70,9 @@ export const useImageStore = create<ImageState>((set, get) => ({
         loading: false,
         selected: null,
       });
+      useLabStore.getState().setDemo(name);
     } catch {
+      useLabStore.getState().setDemo(null);
       set({ loading: false, errorKey: "stage.errors.load" });
     }
   },
@@ -90,6 +93,7 @@ export const useImageStore = create<ImageState>((set, get) => ({
         loading: false,
         selected: null,
       });
+      useLabStore.getState().setDemo(null);
     } catch {
       set({ loading: false, errorKey: "stage.errors.upload" });
     }
@@ -108,7 +112,8 @@ export const useImageStore = create<ImageState>((set, get) => ({
     return nextId;
   },
 
-  clear: () =>
+  clear: () => {
+    useLabStore.getState().setDemo(null);
     set({
       image: null,
       imageId: null,
@@ -118,5 +123,6 @@ export const useImageStore = create<ImageState>((set, get) => ({
       loading: false,
       errorKey: null,
       selected: null,
-    }),
+    });
+  },
 }));

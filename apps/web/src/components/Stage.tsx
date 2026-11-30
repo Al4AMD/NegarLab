@@ -1,6 +1,8 @@
 import { useEffect, useRef } from "react";
 import { useTranslation } from "react-i18next";
 import { DEMO_IMAGES, useImageStore } from "../lib/imageStore";
+import { useLabStore } from "../lib/labStore";
+import { CompareStage } from "./CompareStage";
 import { ApertureMark } from "./Icons";
 
 const CORNERS = [
@@ -68,17 +70,60 @@ export function Stage() {
   const errorKey = useImageStore((state) => state.errorKey);
   const loadDemo = useImageStore((state) => state.loadDemo);
   const loadFile = useImageStore((state) => state.loadFile);
+  const compare = useLabStore((state) => state.compare);
+  const setCompare = useLabStore((state) => state.setCompare);
   const inputRef = useRef<HTMLInputElement>(null);
+  const splitReady =
+    image !== null &&
+    preview !== null &&
+    image.width === preview.width &&
+    image.height === preview.height;
+  const activeCompare = preview && compare !== "off" && (compare === "residual" || splitReady);
 
   return (
     <main
+      id="stage"
+      tabIndex={-1}
       className="flex min-h-[46vh] flex-col items-center justify-center gap-4 border-edge p-4 lg:min-h-0 lg:p-8"
       aria-label={t("stage.aria")}
       data-testid="stage"
     >
+      <p role="status" aria-live="polite" className="sr-only">
+        {preview ? t("stage.previewReady") : ""}
+      </p>
       {image ? (
         <>
-          <ImageCanvas />
+          {preview && (
+            <fieldset className="flex flex-wrap justify-center gap-1">
+              <legend className="sr-only">{t("stage.compare.label")}</legend>
+              {(["off", "split", "residual"] as const).map((option) => {
+                const disabled = option === "split" && !splitReady;
+                return (
+                  <button
+                    key={option}
+                    type="button"
+                    data-testid={`stage-compare-${option}`}
+                    aria-pressed={compare === option}
+                    disabled={disabled}
+                    title={disabled ? t("stage.compare.splitUnavailable") : undefined}
+                    onClick={() => setCompare(option)}
+                    className={`rounded-sm border px-2 py-1 text-[10px] transition-colors disabled:opacity-40 ${
+                      compare === option
+                        ? "border-safelight text-chalk"
+                        : "border-edge text-slate hover:text-chalk"
+                    }`}
+                  >
+                    {t(`stage.compare.${option}`)}
+                  </button>
+                );
+              })}
+            </fieldset>
+          )}
+          {activeCompare ? (
+            <CompareStage source={image} preview={preview} mode={compare} />
+          ) : (
+            <ImageCanvas />
+          )}
           <p className="text-xs text-slate">
             {label} ·{" "}
             <span className="numeric">

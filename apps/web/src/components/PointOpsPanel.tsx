@@ -2,8 +2,9 @@ import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useImageStore } from "../lib/imageStore";
 import { createIpWorker, type IpWorkerHandle } from "../lib/ipClient";
+import { useLabParam } from "../lib/labStore";
 import type { OpRequest } from "../workers/ip.worker";
-import { TheoryPanel } from "./TheoryPanel";
+import { Theory } from "./Theory";
 
 type OpKind = "none" | "negative" | "log" | "gamma" | "equalize" | "stretch" | "otsu" | "clahe";
 
@@ -13,12 +14,12 @@ export function PointOpsPanel() {
   const { t } = useTranslation();
   const image = useImageStore((state) => state.image);
   const setPreview = useImageStore((state) => state.setPreview);
-  const [op, setOp] = useState<OpKind>("none");
-  const [gamma, setGamma] = useState(0.6);
-  const [low, setLow] = useState(0.05);
-  const [high, setHigh] = useState(0.95);
-  const [tiles, setTiles] = useState(8);
-  const [clipLimit, setClipLimit] = useState(2);
+  const [op, setOp] = useLabParam("point", "op", "none" as OpKind);
+  const [gamma, setGamma] = useLabParam("point", "gamma", 0.6);
+  const [low, setLow] = useLabParam("point", "low", 0.05);
+  const [high, setHigh] = useLabParam("point", "high", 0.95);
+  const [tiles, setTiles] = useLabParam("point", "tiles", 8);
+  const [clipLimit, setClipLimit] = useLabParam("point", "clipLimit", 2);
   const [failed, setFailed] = useState(false);
   const workerRef = useRef<IpWorkerHandle | null>(null);
 
@@ -182,7 +183,7 @@ export function PointOpsPanel() {
         {t("dock.reset")}
       </button>
 
-      <TheoryPanel topic="point" />
+      <Theory topic="point" />
     </section>
   );
 }

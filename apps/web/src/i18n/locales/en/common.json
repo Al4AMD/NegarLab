@@ -11,7 +11,13 @@
       "checking": "Checking"
     },
     "themeLabel": "Toggle theme",
-    "languageLabel": "Switch language"
+    "languageLabel": "Switch language",
+    "share": "Share",
+    "shareCopied": "Link copied",
+    "shareFailed": "Copy failed",
+    "help": "Keyboard shortcuts",
+    "lab": "Lab sheet",
+    "report": "Report"
   },
   "rail": {
     "title": "Modules"
@@ -78,7 +84,19 @@
     "errors": {
       "load": "Could not load the demo image.",
       "upload": "Upload failed. Is the backend available?"
-    }
+    },
+    "compare": {
+      "label": "Comparison mode",
+      "off": "Off",
+      "split": "Split",
+      "residual": "Residual",
+      "splitUnavailable": "Split needs equal dimensions",
+      "divider": "Comparison divider",
+      "source": "Original image",
+      "preview": "Processed image",
+      "residualSummary": "Residual mean {mean} · max {max}"
+    },
+    "previewReady": "Preview updated."
   },
   "dock": {
     "title": "Parameters",
@@ -120,7 +138,8 @@
       "wavelet": "Wavelet",
       "segment": "Segment",
       "security": "Security",
-      "ai": "AI"
+      "ai": "AI",
+      "pipeline": "Pipeline"
     },
     "reset": "Reset preview",
     "point": {
@@ -507,7 +526,8 @@
         "jpeg": "JPEG"
       },
       "note": "Runs on CPU through ONNX Runtime. Labels and boxes are model estimates."
-    }
+    },
+    "loadingModule": "Loading this tool…"
   },
   "transport": {
     "ready": "NegarLab foundation is ready",
@@ -538,5 +558,232 @@
     "segment": "Segmentation groups pixels that belong together. k-means minimizes the sum of squared distances from each pixel to its cluster center, so it finds compact color regions but needs a cluster count. Region growing floods from a seed while neighbors stay within a color tolerance, so it follows connected areas. Connected components label bright regions after a threshold. Hough lines vote for every edge pixel in a (ρ, θ) accumulator and keep peaks; Harris corners score the local structure tensor and keep non-maximum responses.",
     "security": "Steganography hides a payload; watermarking embeds a mark meant to survive. LSB writes one bit per color channel below the visible precision and prefixes a 32-bit length header. The DCT watermark quantizes one mid-frequency coefficient per 8×8 block with QIM, so detection reads the parity back; it repeats each bit three times across RGB for robustness. Error level analysis recompresses at a known JPEG quality and shows the absolute difference: manipulated regions often recompress differently, but ELA is forensic evidence, not proof.",
     "ai": "A learned model maps an image to a task output using weights trained offline. Classification returns a probability for each class; detection adds boxes; segmentation returns a mask. Super-resolution and denoising reconstruct pixels, while the neural codec compresses a latent and estimates its rate from the entropy model. Every model here runs on CPU through ONNX Runtime."
+  },
+  "dialog": {
+    "close": "Close"
+  },
+  "shortcuts": {
+    "title": "Keyboard shortcuts",
+    "help": "Open this help",
+    "prevTab": "Previous tool",
+    "nextTab": "Next tool",
+    "lab": "Open the lab sheet",
+    "reset": "Reset the current tool",
+    "share": "Copy the share link",
+    "close": "Close the dialog",
+    "hint": "Shortcuts pause while you type in a field."
+  },
+  "labs": {
+    "title": "Lab sheet — {{module}}",
+    "progress": "{{done}} of {{total}} steps",
+    "openTool": "Open the tool",
+    "modules": {
+      "I01": {
+        "objective": "Read the pixel grid, image size, and statistics of a synthetic test image.",
+        "steps": {
+          "1": "Load the \"Resolution wedge\" demo and read its width and height below the stage.",
+          "2": "Click a pixel on the wedge and read its RGB value in the pixel inspector.",
+          "3": "Set bit depth to 2 in Sampling and compare the banding with the original.",
+          "4": "Return to 8 bits and check how the luma histogram changed."
+        },
+        "takeaway": "Resolution sets how many samples exist; bit depth sets how many levels each sample can take."
+      },
+      "I02": {
+        "objective": "Compare colour spaces, chroma subsampling, and colour-vision deficiency simulation.",
+        "steps": {
+          "1": "Load the \"Color checker\" demo, open Color, choose Spaces, then HSV.",
+          "2": "Isolate one channel and note which patches become flat.",
+          "3": "Switch to Subsample, choose 4:2:0, and compare patch edges with 4:4:4.",
+          "4": "Switch to Colorblind, choose Deuteranopia, and compare the swatches."
+        },
+        "takeaway": "A colour pipeline combines a representation, a bandwidth decision, and a perception model."
+      },
+      "I03": {
+        "objective": "Use histograms to choose a point operation and judge its effect.",
+        "steps": {
+          "1": "Load the \"Gray ramp\" demo and read the histogram in the dock.",
+          "2": "Apply Equalize and observe the flatter histogram.",
+          "3": "Reset, apply Stretch, then move the low and high limits.",
+          "4": "Compare stretch and equalize on the same ramp."
+        },
+        "takeaway": "Stretch rescales a range; equalize redistributes levels by frequency."
+      },
+      "I04": {
+        "objective": "Separate linear smoothing, rank filtering, and edge detection.",
+        "steps": {
+          "1": "Load the \"Zone plate\" demo and apply Spatial → Mean with size 5.",
+          "2": "Switch to Gaussian with σ = 1.4 and compare the ringing.",
+          "3": "Load the \"Color checker\", add salt-and-pepper noise, then apply Median radius 2.",
+          "4": "Return to the zone plate and apply Sobel."
+        },
+        "takeaway": "Linear filters average neighbours; median rejects outliers; Sobel estimates a gradient."
+      },
+      "I05": {
+        "objective": "Read a spectrum and place a frequency-domain filter.",
+        "steps": {
+          "1": "Load the \"Zone plate\" demo and open Frequency.",
+          "2": "Read the magnitude spectrum, then switch to phase.",
+          "3": "Choose a Gaussian low-pass with cutoff 0.25 and apply it.",
+          "4": "Choose Notch at (0.35, 0.35) with radius 0.15 and apply it."
+        },
+        "takeaway": "A low-pass keeps the centre of the spectrum; a notch removes one selected frequency pair."
+      },
+      "I06": {
+        "objective": "Add controlled noise, then compare denoising and deconvolution.",
+        "steps": {
+          "1": "Load the \"Color checker\" and add Gaussian noise with amount 0.05.",
+          "2": "Restore with Median radius 2.",
+          "3": "Restore with Bilateral, σs = 2 and σr = 0.1.",
+          "4": "Add motion blur, then restore with Wiener."
+        },
+        "takeaway": "Denoising removes random variation; deconvolution tries to invert a known blur."
+      },
+      "I07": {
+        "objective": "Use a structuring element to change shape, not just brightness.",
+        "steps": {
+          "1": "Load the \"Resolution wedge\" and apply Morphology → Erode with a 3×3 rectangle.",
+          "2": "Apply Dilate and compare the two results.",
+          "3": "Apply Open, then Close, on the same wedge.",
+          "4": "Clear one mask cell and repeat Erode."
+        },
+        "takeaway": "Erosion shrinks bright regions, dilation grows them, and opening removes small specks."
+      },
+      "I08": {
+        "objective": "Compare interpolation kernels and multiscale geometry.",
+        "steps": {
+          "1": "Load the \"Color checker\" and rotate 15° with Nearest interpolation.",
+          "2": "Repeat with Bilinear and compare the stair steps.",
+          "3": "Repeat with Bicubic and compare sharpness.",
+          "4": "Switch to Pyramid with 3 levels and enable Laplacian."
+        },
+        "takeaway": "Interpolation chooses how missing samples are invented; a pyramid stores the same image at several scales."
+      },
+      "I09": {
+        "objective": "Read a JPEG rate-distortion point and inspect the transform.",
+        "steps": {
+          "1": "Load the \"Color checker\", open Compression, and read bpp at quality 50.",
+          "2": "Move quality to 10 and then to 90; compare bpp and artefacts.",
+          "3": "Inspect the DCT block at x = 0, y = 0 on the Y channel.",
+          "4": "Read the lossless table and compare the four methods."
+        },
+        "takeaway": "JPEG trades quantisation error for bit rate; lossless predictors trade memory for exact reconstruction."
+      },
+      "I10": {
+        "objective": "Interpret MSE, PSNR, and SSIM on the same distorted pair.",
+        "steps": {
+          "1": "Load the \"Color checker\" and read all four metrics at quality 50.",
+          "2": "Inspect the SSIM map and locate the lowest-scoring region.",
+          "3": "Lower quality to 20 and compare the heatmap.",
+          "4": "Compute the rate-distortion curve."
+        },
+        "takeaway": "PSNR is a global error ratio; SSIM weights local structure; both need a stated reference."
+      },
+      "I11": {
+        "objective": "Compare error diffusion, ordered dithering, and palette reduction.",
+        "steps": {
+          "1": "Load the \"Color checker\" and apply Halftone → Floyd–Steinberg.",
+          "2": "Switch to Bayer with a 4×4 matrix.",
+          "3": "Switch to Palette, choose 4 colours and Median cut.",
+          "4": "Raise the palette to 16 colours and compare the swatches."
+        },
+        "takeaway": "Dithering hides quantisation with patterns; palette design decides which colours survive."
+      },
+      "I12": {
+        "objective": "Segment an image with clustering, connectivity, and geometry.",
+        "steps": {
+          "1": "Load the \"Zone plate\" and apply Segment → K-means with 3 clusters.",
+          "2": "Switch to Components with threshold 128 and 4-connectivity.",
+          "3": "Run Hough with threshold 60 and minimum length 0.3.",
+          "4": "Run Harris with threshold 0.05 and a 3×3 window."
+        },
+        "takeaway": "Clustering groups colour, components group connectivity, and Hough and Harris group geometry."
+      },
+      "I13": {
+        "objective": "Embed, extract, and localise a payload in an image.",
+        "steps": {
+          "1": "Load the \"Color checker\", open Security, choose LSB, and embed the text.",
+          "2": "Extract the payload back and compare it with the input.",
+          "3": "Embed a DCT watermark with strength 20, then detect it.",
+          "4": "Show the ELA difference and locate the changed region."
+        },
+        "takeaway": "Spatial embedding changes bytes; transform embedding changes coefficients; ELA reveals recompression."
+      },
+      "I14": {
+        "objective": "Compare a learned model with a classical baseline and state the model cost.",
+        "steps": {
+          "1": "Load the \"Color checker\" and run Super-resolution when models are ready.",
+          "2": "Upscale the same image 2× with Geometry → Bicubic.",
+          "3": "Run the Neural codec and read the reported rate.",
+          "4": "Run Image classification and read the top labels."
+        },
+        "takeaway": "Models add priors that classical operators lack, but they need downloaded weights and CPU time."
+      }
+    }
+  },
+  "report": {
+    "title": "Lab report",
+    "result": "Result",
+    "original": "Original",
+    "params": "Parameters",
+    "noParams": "No parameters changed.",
+    "mean": "Mean",
+    "variance": "Variance",
+    "entropy": "Entropy",
+    "generated": "Generated locally in the browser",
+    "download": "Download PNG",
+    "print": "Print",
+    "failed": "Could not build the report."
+  },
+  "pipeline": {
+    "op": "Operation",
+    "add": "Add stage",
+    "run": "Run pipeline",
+    "save": "Save JSON",
+    "load": "Load JSON",
+    "clear": "Clear",
+    "remove": "Remove stage",
+    "up": "Move up",
+    "down": "Move down",
+    "empty": "No stages yet. Pick an operation and add a stage.",
+    "metrics": "Stage metrics",
+    "bytes": "Raw bytes",
+    "running": "Running the pipeline…",
+    "done": "Pipeline finished.",
+    "scaled": "Input was scaled to 1024 px for the run.",
+    "saved": "Pipeline saved as JSON.",
+    "loaded": "Pipeline loaded.",
+    "invalid": "That pipeline file is not valid.",
+    "tooLong": "A pipeline can hold at most 12 stages.",
+    "failed": "The pipeline could not run.",
+    "fields": {
+      "value": "Value",
+      "low": "Low",
+      "high": "High",
+      "bits": "Bits",
+      "cutoff": "Cutoff",
+      "size": "Size",
+      "sigma": "Sigma",
+      "radius": "Radius",
+      "factor": "Factor"
+    },
+    "ops": {
+      "negative": "Negative",
+      "equalize": "Equalize",
+      "otsu": "Otsu threshold",
+      "gamma": "Gamma",
+      "stretch": "Contrast stretch",
+      "quantize": "Quantize bits",
+      "threshold": "Threshold",
+      "mean": "Mean filter",
+      "gaussian": "Gaussian filter",
+      "median": "Median filter",
+      "sharpen": "Sharpen",
+      "sobel": "Sobel",
+      "canny": "Canny",
+      "resize": "Resize"
+    }
+  },
+  "a11y": {
+    "skip": "Skip to the image stage"
   }
 }
