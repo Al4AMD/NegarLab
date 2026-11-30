@@ -163,3 +163,25 @@ The image is edge-padded to a multiple of 64 and passed to the encoder, which em
 - `apps/api/tests/test_ml.py`: model status, submit-time `503 model_unavailable`, parameter validation, job result/failure, pure helpers (DETR sizing, softmax, resize, turbo, rate estimate), downloader hash check.
 - Gated with `NEGARLAB_RUN_ML_TESTS=1` and model presence: every task end to end, 4× super-resolution dimensions, SAM coverage/IoU on a synthetic circle, OCR text, and codec rate/PSNR/curves.
 - Web: `apps/web/e2e/smoke.spec.ts` mocks `/api/v1/ml/models`, opens the AI tab, checks the missing-model notice and the SAM canvas, and keeps the zero-console-error assertion.
+
+## W7 — comparison, labs, reports, and pipelines
+
+### Residual and split comparison — `apps/web/src/components/CompareStage.tsx`, `apps/web/src/workers/ip.worker.ts`
+
+The residual is computed per RGB channel as `min(255, 4·|a−b|)`; alpha is set to 255. `mean` and `max` are reported over RGB samples after the same scaling. The split view always clips the processed image with `inset(0 0 0 split%)`: the divider coordinate is physical left, independent of RTL. Keyboard control on the divider is 2% per arrow, 10% with Shift, and Home/End. Tests: e2e split/residual flow; the worker residual is guarded by a size-mismatch error.
+
+### Guided lab progress — `apps/web/src/lib/labProgress.ts`
+
+Progress is `Record<moduleId, boolean[4]>` in `localStorage` under `negarlab-lab-progress`. Reads tolerate corrupt JSON and missing entries; toggles rewrite the full clamped array. Tests: toggle, persistence, and corrupt-value cases.
+
+### Share codec — `apps/web/src/lib/urlState.ts`
+
+State is compact JSON, base64url-encoded in `?s=`. Decoding validates version, language, theme, tab, module, demo id, compare mode, and parameter value types; a malformed link is ignored rather than partially applied. Tests: round-trip and rejection cases.
+
+### Report export — `apps/web/src/lib/report.ts`
+
+The report captures the active module, image label, source and result images, sorted parameter rows, and luma mean/variance/entropy from a one-shot worker `analyze` call. The PNG canvas is `min(1600, max(1000, result.width))` wide; images are letterboxed; text is truncated with an ellipsis by `measureText`. Print uses `@media print`, `@page A4`, hides `[data-app-shell]`, and forces exact colors. Tests: e2e asserts the sheet, the download filename, and the print button without invoking the print dialog.
+
+### Pipeline — `packages/ip/src/pipeline.ts`
+
+Stages run in order on the same RGBA image. Supported ops: `negative`, `equalize`, `otsu`, `gamma`, `stretch`, `quantize`, `threshold`, `mean`, `gaussian`, `median`, `sharpen`, `sobel`, `canny`, and `resize`. `otsu` thresholds luma after converting the Otsu level back to `0..1`. For each stage, PSNR and SSIM (mean) compare the output with the pipeline input only when width and height match; a resize therefore reports null. Raw bytes are `4·width·height`. The runner rejects more than 12 stages (`pipeline_too_long`) and an unknown runtime op (`pipeline_invalid`). The panel caps the working input at 1024 px with nearest resampling before calling the worker. Tests: two-stage chain, cap, resize nulls, alpha preservation, JSON round-trip, unknown keys, bad ranges.

@@ -11,11 +11,11 @@ Living status log. Update after every task; keep claims verified.
 | W4 | I02 color spaces, I06 restoration, I07 morphology, I08 geometry, I11 color reduction/halftone | Done |
 | W5 | I09 real codecs + wavelets, I12 segmentation/features, I13 security | Done |
 | W6 | I14 AI tools | Done |
-| W7 | I15 education layer, I17 quality of life, polish and hardening | Next |
+| W7 | I15 education layer, I17 quality of life, polish and hardening | In progress |
 
 ## Next session
 
-**Start here:** W7 — I15 education layer, I17 quality of life, polish and hardening. W6 is complete on `dev`.
+**Start here:** W7 — I15 education layer, I17 quality of life, polish and hardening. Tasks 1–8 are complete; report/slides and release remain.
 
 1. Pull, install, verify baseline: `git pull`, `pnpm install`, `pnpm check && pnpm test:api`.
 2. Read the spec section for I15/I17 (`docs/superpowers/specs/2026-11-23-negarlab-design.md` §5) and the W7 rows.
@@ -24,6 +24,14 @@ Living status log. Update after every task; keep claims verified.
 5. Model files are downloaded into `apps/api/models` (dev) or the `negarlab-models` volume (Docker) with `pnpm models --all`; ML tests need `NEGARLAB_RUN_ML_TESTS=1`.
 
 ## Log
+
+### 2026-11-30 — W7 (in progress)
+
+- Share links, module/tab wiring, URL-synced panel parameters, keyboard shortcuts and help dialog.
+- Split and residual comparison stage; guided lab sheets for I01–I14 with localStorage progress.
+- Local PNG report and A4 print export; typed 12-stage pipeline builder with JSON save/load and a 1024 px working cap.
+- Lazy-loaded heavy panels and KaTeX: initial JS 748.8 kB (218.3 gzip) → 368.6 kB (110.0 gzip), no chunk warning. Skip link, focus trap, live preview status, reduced-motion e2e.
+- Persian copy audit in `docs/I18N_REVIEW.md`; selected fixes applied. Native owner review still required.
 
 ### 2026-11-30 — W6
 

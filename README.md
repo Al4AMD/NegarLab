@@ -32,6 +32,17 @@ pnpm dev:api   # uvicorn (API, autoreload)      http://localhost:8000
 
 The web dev server proxies `/api` to the API. Browser-side tools keep working when the API is offline.
 
+## What you can do
+
+- Build a stage chain in **Pipeline**: add, reorder, remove, run, and save or load it as JSON.
+- Open a guided **lab sheet** for any of the 14 modules: four steps, a takeaway, and saved progress.
+- Compare original and result with a **split** divider or a **residual** view.
+- Export a **PNG report** or print it as a PDF from the same dialog.
+- **Share** the current demo, tab, and parameters as a link; uploads are never encoded.
+- Use the keyboard: `?` help, `[`/`]` previous/next tool, `L` lab sheet, `R` reset, `S` share, `Esc` close.
+
+All processing before the ML tools runs in the browser. Reports and pipelines never upload image data.
+
 ## Checks
 
 ```sh

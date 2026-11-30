@@ -95,3 +95,19 @@ The LatentMux mbt2018-mean ONNX export provides encoder, hyper decoder, and deco
 ## D27 — Heavy dock panels and theory notes load lazily
 
 `AiPanel`, `SegmentationPanel`, `NoisePanel`, `CompressionPanel`, `WaveletPanel`, `PipelinePanel`, and the KaTeX theory notes are split with `React.lazy` behind a `Suspense` status fallback. Rationale: KaTeX and the ML/compression panels dominated the initial bundle but are not needed to load an image. Measured after the split: initial JS fell from 748.8 kB (218.3 kB gzip) to 368.6 kB (110.0 kB gzip), and the build no longer warns about a chunk over 500 kB. Consequence: the first open of a heavy tab fetches one extra chunk; a cold offline open without that chunk shows the loading status until the network returns.
+
+## D23 — Share links carry demo state and parameters only
+
+`copyShareLink` encodes `v`, language, theme, active tab, module, demo id, compare mode, and dock parameters in the URL. Uploaded images and ingested image ids never enter the link, and the codec drops values over the 16 KiB budget instead of truncating silently. Rationale: a share link must be safe to paste and must not leak a user's upload or a TTL-bound server id. Consequence: a recipient gets the same demo and controls, not the sender's uploaded pixels; they must load their own image.
+
+## D24 — Reports are rendered locally in the browser
+
+The report sheet is HTML; the PNG is composed with a canvas at 1000–1600 px and downloaded as `negarlab-report.png`; print uses the browser print pipeline with `@page A4`. Nothing is uploaded. Rationale: no server storage, no report service, and the result matches the on-screen state. Consequence: PNG text uses browser fonts, and print output depends on the browser's PDF engine; both are acceptable for a course report.
+
+## D25 — Guided labs are static bilingual content with local progress
+
+Every I01–I14 module has one lab sheet: objective, four steps, and a takeaway, stored in the locale catalogs. Step completion is a `boolean[4]` per module in `localStorage` under `negarlab-lab-progress`. Rationale: content is reviewable in the same files as the UI, and progress survives reloads without an account. Consequence: progress is per browser and is not shared by share links; clearing site data clears it.
+
+## D26 — Pipelines are a typed JSON union with a 12-stage cap
+
+`PipelineStage` is a discriminated union; `validatePipelineJson` accepts only `{version: 1, stages}` with exact keys and finite in-range numbers, and both validator and runner reject more than 12 stages. The panel runs at most a 1024 px working copy and reports the scale. Metrics compare each stage with the pipeline input and are null after a resize. Rationale: importable, testable, and bounded CPU work. Consequence: arbitrary plugins and branching graphs are out of scope.
