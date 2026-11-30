@@ -15,6 +15,7 @@ import { Inspector } from "./Inspector";
 import { MetricsPanel } from "./MetricsPanel";
 import { MorphologyPanel } from "./MorphologyPanel";
 import { NoisePanel } from "./NoisePanel";
+import { PipelinePanel } from "./PipelinePanel";
 import { PointOpsPanel } from "./PointOpsPanel";
 import { SamplingPanel } from "./SamplingPanel";
 import { SecurityPanel } from "./SecurityPanel";
@@ -186,6 +187,7 @@ export function ParameterDock() {
       {tab === "segment" && <SegmentationPanel />}
       {tab === "security" && <SecurityPanel />}
       {tab === "ai" && <AiPanel />}
+      {tab === "pipeline" && <PipelinePanel />}
     </aside>
   );
 }

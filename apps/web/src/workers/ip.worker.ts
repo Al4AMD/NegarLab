@@ -20,6 +20,8 @@ import type {
   NoiseKind,
   PaletteMethod,
   PaletteResult,
+  PipelineResult,
+  PipelineStage,
   RegionGrowResult,
   RgbaImage,
   StructuringShape,
@@ -84,6 +86,7 @@ import {
   regionGrow,
   resizeNearest,
   rgbaToLuma,
+  runPipeline,
   sharpenFilter,
   simulateColorBlindness,
   sobelMagnitude,
@@ -213,6 +216,7 @@ export interface RateDistortionPoint {
 export interface WorkerApi {
   analyze(image: RgbaImage): ImageAnalysis;
   residual(a: RgbaImage, b: RgbaImage): { image: RgbaImage; mean: number; max: number };
+  pipeline(image: RgbaImage, stages: PipelineStage[]): PipelineResult;
   applyOps(image: RgbaImage, ops: OpRequest[]): RgbaImage;
   applySpatial(image: RgbaImage, request: SpatialRequest): RgbaImage;
   spectrum(image: RgbaImage): SpectrumAnalysis;
@@ -311,6 +315,9 @@ function applyOp(image: RgbaImage, op: OpRequest): RgbaImage {
 }
 
 const api: WorkerApi = {
+  pipeline(image, stages) {
+    return runPipeline(image, stages);
+  },
   residual(a, b) {
     if (a.width !== b.width || a.height !== b.height) {
       throw new Error("residual_size_mismatch");

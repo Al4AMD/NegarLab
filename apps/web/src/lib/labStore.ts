@@ -21,6 +21,7 @@ export const TABS = [
   "segment",
   "security",
   "ai",
+  "pipeline",
 ] as const;
 export type Tab = (typeof TABS)[number];
 

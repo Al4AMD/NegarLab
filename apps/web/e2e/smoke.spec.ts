@@ -218,6 +218,16 @@ test("bilingual shell, theme toggle, and worker system check", async ({ page }) 
   await page.getByTestId("stage-compare-off").click();
   await expect(page.getByTestId("stage-residual")).toHaveCount(0);
 
+  await page.getByTestId("tab-pipeline").click();
+  await page.getByTestId("pipeline-add").click();
+  await page.getByTestId("pipeline-add").click();
+  await expect(page.getByTestId("pipeline-stage")).toHaveCount(2);
+  await page.getByTestId("pipeline-run").click();
+  await expect(page.getByTestId("pipeline-metrics")).toBeVisible();
+  await expect(page.getByTestId("pipeline-metrics")).toContainText("PSNR");
+  await page.getByTestId("pipeline-remove").last().click();
+  await expect(page.getByTestId("pipeline-stage")).toHaveCount(1);
+
   await page.getByTestId("report-open").click();
   await expect(page.getByTestId("report-sheet")).toBeVisible();
   await expect(page.getByTestId("report-sheet")).toContainText("Lab report");

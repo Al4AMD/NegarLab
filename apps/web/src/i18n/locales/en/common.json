@@ -137,7 +137,8 @@
       "wavelet": "Wavelet",
       "segment": "Segment",
       "security": "Security",
-      "ai": "AI"
+      "ai": "AI",
+      "pipeline": "Pipeline"
     },
     "reset": "Reset preview",
     "point": {
@@ -730,5 +731,54 @@
     "download": "Download PNG",
     "print": "Print",
     "failed": "Could not build the report."
+  },
+  "pipeline": {
+    "op": "Operation",
+    "add": "Add stage",
+    "run": "Run pipeline",
+    "save": "Save JSON",
+    "load": "Load JSON",
+    "clear": "Clear",
+    "remove": "Remove stage",
+    "up": "Move up",
+    "down": "Move down",
+    "empty": "No stages yet. Pick an operation and add a stage.",
+    "metrics": "Stage metrics",
+    "bytes": "Raw bytes",
+    "running": "Running the pipeline…",
+    "done": "Pipeline finished.",
+    "scaled": "Input was scaled to 1024 px for the run.",
+    "saved": "Pipeline saved as JSON.",
+    "loaded": "Pipeline loaded.",
+    "invalid": "That pipeline file is not valid.",
+    "tooLong": "A pipeline can hold at most 12 stages.",
+    "failed": "The pipeline could not run.",
+    "fields": {
+      "value": "Value",
+      "low": "Low",
+      "high": "High",
+      "bits": "Bits",
+      "cutoff": "Cutoff",
+      "size": "Size",
+      "sigma": "Sigma",
+      "radius": "Radius",
+      "factor": "Factor"
+    },
+    "ops": {
+      "negative": "Negative",
+      "equalize": "Equalize",
+      "otsu": "Otsu threshold",
+      "gamma": "Gamma",
+      "stretch": "Contrast stretch",
+      "quantize": "Quantize bits",
+      "threshold": "Threshold",
+      "mean": "Mean filter",
+      "gaussian": "Gaussian filter",
+      "median": "Median filter",
+      "sharpen": "Sharpen",
+      "sobel": "Sobel",
+      "canny": "Canny",
+      "resize": "Resize"
+    }
   }
 }

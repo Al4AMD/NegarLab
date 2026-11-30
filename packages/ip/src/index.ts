@@ -97,6 +97,8 @@ export {
   motionBlur,
   wienerDenoise,
 } from "./noise";
+export type { PipelineFile, PipelineResult, PipelineStage, PipelineStageResult } from "./pipeline";
+export { PIPELINE_LIMIT, runPipeline, serializePipeline, validatePipelineJson } from "./pipeline";
 export { gammaCorrect, logTransform, negative } from "./pointOps";
 export { matchHistogram, quantizeBits, resizeNearest } from "./sampling";
 export {
