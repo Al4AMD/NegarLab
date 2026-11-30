@@ -85,6 +85,7 @@ jobs:
       - uses: astral-sh/setup-uv@v6
         with:
           enable-cache: true
+          python-version: "3.12"
       - run: |
           sudo apt-get update
           sudo apt-get install -y --no-install-recommends libjxl-tools libheif-examples libheif-plugin-libde265 libheif-plugin-x265 libopenjp2-tools
@@ -106,6 +107,7 @@ jobs:
       - uses: astral-sh/setup-uv@v6
         with:
           enable-cache: true
+          python-version: "3.12"
       - run: uv sync --directory tools/golden --locked
       - run: uv run --directory tools/golden pytest -q
 
