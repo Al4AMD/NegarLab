@@ -13,6 +13,7 @@
       "!**/playwright-report",
       "!**/test-results",
       "!packages/ip/test-data",
+      "!apps/api/models",
       "!docs",
       "!**/*.md",
       "!opencode.json",
