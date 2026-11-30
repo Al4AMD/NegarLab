@@ -33,6 +33,8 @@ catalog (`docs/I18N_REVIEW.md`) and a public host for DNS/TLS
 - Final matrix: `pnpm check` (165 ip, 10 web, 2 node tests; 549 i18n keys), API 42 passed + 4 skipped (missing `libOpenEXR` on macOS), ruff/mypy clean, golden regenerated with no diff, ML 12 passed with models copied from the Docker volume, Playwright 2 specs green, docs build reproducible.
 - Docker on `NEGARLAB_HTTP_PORT=8081`: image build, 9/9 models ready, health `ok`, SPA served. Stack stopped; `negarlab-models` volume kept.
 - Close-out: `docs/DEPLOYMENT.md` documents prefetch, volumes, sizing, SSE proxy rules, retention, and public-host steps. No public hostname was provided, so DNS/TLS remains with the owner.
+- Phase PR #8 (`dev` → `main`) open; CI web checks and e2e green, API/golden jobs skipped by the path filter. Merge waits for owner approval.
+- Fix during close-out: model weights copied for the ML test run were staged by `git add -A`; they were removed from the commit before the PR and `apps/api/models/` is now ignored. Weights are never committed.
 
 ### 2026-11-30 — W6
 
