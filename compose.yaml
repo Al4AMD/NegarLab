@@ -5,11 +5,13 @@ services:
       dockerfile: docker/api.Dockerfile
     environment:
       NEGARLAB_STORAGE_DIR: /data
+      NEGARLAB_MODEL_DIR: /models
       NEGARLAB_TTL_MINUTES: ${NEGARLAB_TTL_MINUTES:-60}
       NEGARLAB_UPLOAD_MAX_BYTES: ${NEGARLAB_UPLOAD_MAX_BYTES:-26214400}
       NEGARLAB_JOB_STEP_DELAY_MS: ${NEGARLAB_JOB_STEP_DELAY_MS:-50}
     volumes:
       - negarlab-data:/data
+      - negarlab-models:/models
     restart: unless-stopped
 
   web:
@@ -25,3 +27,4 @@ services:
 
 volumes:
   negarlab-data:
+  negarlab-models:

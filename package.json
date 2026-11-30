@@ -18,7 +18,8 @@
     "gen:demo": "uv run --directory tools/demo_images python generate.py",
     "dev:web": "pnpm --filter @negarlab/web dev",
     "dev:api": "uv run --directory apps/api uvicorn negarlab_api.main:app --reload",
-    "test:api": "uv run --directory apps/api pytest -q"
+    "test:api": "uv run --directory apps/api pytest -q",
+    "models": "uv run --directory apps/api python scripts/download_models.py"
   },
   "devDependencies": {
     "@biomejs/biome": "^2.6.8"
