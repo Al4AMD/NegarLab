@@ -19,7 +19,9 @@
     "dev:web": "pnpm --filter @negarlab/web dev",
     "dev:api": "uv run --directory apps/api uvicorn negarlab_api.main:app --reload",
     "test:api": "uv run --directory apps/api pytest -q",
-    "models": "uv run --directory apps/api python scripts/download_models.py"
+    "models": "uv run --directory apps/api python scripts/download_models.py",
+    "capture:docs": "pnpm --filter @negarlab/web build && node docs/capture-report-assets.mjs",
+    "build:docs": "node docs/build-pdfs.mjs"
   },
   "devDependencies": {
     "@biomejs/biome": "^2.6.8"

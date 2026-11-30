@@ -19,6 +19,11 @@ Record direct dependencies and their licenses. Verify before adding; update this
 | @biomejs/biome | MIT | Lint/format |
 | katex, @types/katex | MIT | Math typesetting in theory panels |
 
+The report/slides PDF build reuses `@playwright/test` (Apache-2.0) from the web
+workspace. `docs/report/fonts/` holds the Arabic and Latin subsets of
+Vazirmatn Regular/Bold copied from `@fontsource/vazirmatn` (OFL-1.1) so the
+static documents render without a CDN or a dev server.
+
 ## Backend and tools
 
 | Package | License | Use |

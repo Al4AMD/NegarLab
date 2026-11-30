@@ -32,6 +32,7 @@ Living status log. Update after every task; keep claims verified.
 - Local PNG report and A4 print export; typed 12-stage pipeline builder with JSON save/load and a 1024 px working cap.
 - Lazy-loaded heavy panels and KaTeX: initial JS 748.8 kB (218.3 gzip) → 368.6 kB (110.0 gzip), no chunk warning. Skip link, focus trap, live preview status, reduced-motion e2e.
 - Persian copy audit in `docs/I18N_REVIEW.md`; selected fixes applied. Native owner review still required.
+- Deliverables: 12 Persian dark-theme screenshots (`docs/report/assets`), an 18-page A4 report and 12 slides (`docs/deliverables`), built by `pnpm capture:docs && pnpm build:docs`. Sources and caveats in `docs/REPORT.md`.
 
 ### 2026-11-30 — W6
 

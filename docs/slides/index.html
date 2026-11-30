@@ -1,0 +1,336 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>نگارلب — ارائهٔ پروژه</title>
+    <link rel="stylesheet" href="./slides.css" />
+  </head>
+  <body>
+    <main class="deck">
+      <section class="slide cover">
+        <div class="aperture" aria-hidden="true"><span></span><span></span><span></span></div>
+        <p class="kicker">آزمایشگاه تعاملی پردازش تصویر · Wave 7</p>
+        <div class="brand">نگارلب</div>
+        <div class="brand-latin">NEGARLAB</div>
+        <p class="tagline">
+          از ماتریس پیکسل تا فوریه، فشرده‌سازی و مدل سبک.
+          <br />
+          هر پارامتر را عوض کن، اثر را ببین، دلیلش را بخوان.
+        </p>
+        <div class="meta">
+          <span>سیستم‌های چندرسانه‌ای</span>
+          <span>·</span>
+          <span>دوزبانه: فارسی / English</span>
+          <span>·</span>
+          <span class="num">2026</span>
+        </div>
+      </section>
+
+      <section class="slide">
+        <p class="kicker">مسئله</p>
+        <h2>دانشجو فرمول را می‌بیند؛ اثر الگوریتم را نه.</h2>
+        <div class="columns">
+          <div class="card">
+            <h3>شکاف نمایش</h3>
+            <p>
+              نمودارهای کتاب ایستا هستند. دانشجو نمی‌تواند آستانه،
+              اندازهٔ همسایگی یا کیفیت JPEG را عوض کند و خروجی را
+              همان لحظه ببیند.
+            </p>
+          </div>
+          <div class="card">
+            <h3>شکاف ابزار</h3>
+            <p>
+              اجرای واقعی DCT، FFT، کدک‌ها و سنجه‌ها به محیط و
+              کتابخانه نیاز دارد. نتیجهٔ هر لپ‌تاپ متفاوت می‌شود.
+            </p>
+          </div>
+          <div class="card">
+            <h3>شکاف تکرار</h3>
+            <p>
+              آزمایش باید قطعی، آفلاین و قابل اشتراک باشد تا دانشجو
+              بتواند همان مسیر را در خانه و کلاس تکرار کند.
+            </p>
+          </div>
+        </div>
+        <div class="note">
+          هدف: یک آزمایشگاه واحد برای دیدن، تغییر دادن، اندازه‌گیری
+          و توضیح دادن — نه مجموعه‌ای از اسلایدهای تعاملی پراکنده.
+        </div>
+      </section>
+
+      <section class="slide">
+        <p class="kicker">معماری</p>
+        <h2>محاسبه در جایی که پاسخ زنده ممکن است</h2>
+        <div class="diagram">
+          <div class="box">
+            <strong>React SPA</strong>
+            <small>TypeScript · Zustand · Canvas · i18next</small>
+          </div>
+          <div class="arrow">⇄</div>
+          <div class="box">
+            <strong>Web Worker</strong>
+            <small>packages/ip · پیکسل، فیلتر، FFT، DCT، خط لوله</small>
+          </div>
+          <div class="arrow">⇄</div>
+          <div class="box">
+            <strong>FastAPI</strong>
+            <small>ورود تصویر · کدک‌های سیستمی · ONNX Runtime</small>
+          </div>
+        </div>
+        <div class="columns two">
+          <div class="card">
+            <h3>مرورگر</h3>
+            <p>
+              هر چیزی که برای یادگیری باید فوری باشد: هیستوگرام،
+              فیلتر مکانی، طیف، ریخت‌شناسی، هندسه، کدک آموزشی،
+              سنجه‌ها و گزارش. نتیجه در Worker ساخته می‌شود.
+            </p>
+          </div>
+          <div class="card">
+            <h3>سرور</h3>
+            <p>
+              رمزگشایی همهٔ قالب‌ها، سیاست EXIF، ذخیرهٔ موقت،
+              JPEG XL/HEIC/J2K و نُه مدل ONNX. مدل‌ها یک‌بار دانلود
+              و آفلاین استفاده می‌شوند.
+            </p>
+          </div>
+        </div>
+        <div class="note">قرارداد: بستهٔ <code>packages/ip</code> هیچ وابستگی به DOM یا React ندارد.</div>
+      </section>
+
+      <section class="slide">
+        <p class="kicker">ورود تصویر</p>
+        <h2>امنیت پیش از رمزگشایی، حریم در پاسخ</h2>
+        <div class="metrics">
+          <div class="metric"><b>25 MiB</b><span>سقف بارگذاری</span></div>
+          <div class="metric"><b>64 MP</b><span>بررسی سرآیند</span></div>
+          <div class="metric"><b>2048 px</b><span>نسخهٔ کاری</span></div>
+          <div class="metric"><b>60 min</b><span>عمر ذخیره</span></div>
+        </div>
+        <div class="flow">
+          <div class="step"><em>1</em>بررسی سرآیند و ابعاد</div>
+          <div class="gap">←</div>
+          <div class="step"><em>2</em>رمزگشایی و اصلاح جهت</div>
+          <div class="gap">←</div>
+          <div class="step"><em>3</em>RGBA کانونیکال</div>
+          <div class="gap">←</div>
+          <div class="step"><em>4</em>نسخهٔ کاری و شناسه</div>
+        </div>
+        <ul class="bullets">
+          <li><strong>EXIF:</strong> نمایش سپس حذف؛ GPS فقط به‌صورت بولی <code>gps_present</code>.</li>
+          <li><strong>مرز اعتماد:</strong> نوع، ابعاد، کلیک و پارامترها در API اعتبارسنجی می‌شوند.</li>
+          <li><strong>تصاویر نمونه:</strong> ساختگی و قطعی؛ هیچ تصویر دارای حق نشر در مخزن نیست.</li>
+        </ul>
+      </section>
+
+      <section class="slide">
+        <p class="kicker">دامنهٔ الگوریتم‌ها</p>
+        <h2>نوزده حوزه، یک محیط آزمایش</h2>
+        <div class="columns">
+          <div class="card">
+            <h3>مبانی و نقطه‌ای</h3>
+            <p>کانال، هیستوگرام، گاما، کشش، یکسان‌سازی، اوتسو، کوانتیزه، CLAHE، تطبیق هیستوگرام.</p>
+          </div>
+          <div class="card">
+            <h3>مکانی و فرکانسی</h3>
+            <p>میانگین، گاوسی، میانه، دوجانبه، سوبل، Canny، FFT، ناگذر و نوچ.</p>
+          </div>
+          <div class="card">
+            <h3>فشرده‌سازی و کیفیت</h3>
+            <p>DCT، زیگزاگ، Huffman، RLE، LZW، DPCM، PNG، PSNR، SSIM، MS-SSIM، نرخ–اعوجاج.</p>
+          </div>
+          <div class="card">
+            <h3>رنگ، نوفه، ریخت‌شناسی</h3>
+            <p>RGB/HSV/Lab/YCbCr، کم‌بینایی، تعادل رنگ، نوفه، وینر، اتساع و فرسایش.</p>
+          </div>
+          <div class="card">
+            <h3>هندسه و هافتون</h3>
+            <p>هوموگرافی، چهار درون‌یابی، اهرام، ورق تماس، فلوید–اشتاینبرگ، بایر، پالت.</p>
+          </div>
+          <div class="card">
+            <h3>موجک، قطعه‌بندی، امنیت</h3>
+            <p>Haar و Daubechies-2، k-means، رشد ناحیه، هاف، هریس، LSB، واترمارک DCT، ELA.</p>
+          </div>
+        </div>
+      </section>
+
+      <section class="slide">
+        <p class="kicker">فشرده‌سازی</p>
+        <h2>از بلوک ۸×۸ تا نرخ واقعی</h2>
+        <div class="side">
+          <div>
+            <ul class="bullets">
+              <li><strong>JPEG آموزشی:</strong> تبدیل رنگ، نمونه‌برداری، DCT، کوانتیزه، زیگزاگ، Huffman و بازسازی.</li>
+              <li><strong>بی‌اتلاف:</strong> RLE، Huffman متعارف، LZW، DPCM و فیلترهای PNG با انتخاب تطبیقی.</li>
+              <li><strong>شفافیت:</strong> جدول کوانتیزه، ضرایب DC/AC و بلوک بازسازی‌شده برای بلوک انتخابی دیده می‌شود.</li>
+            </ul>
+            <div class="note">
+              سنجه‌ها روی همان تصویر محاسبه می‌شوند: MSE، PSNR،
+              SSIM، MS-SSIM و منحنی نرخ–اعوجاج. هیچ عددی از مقاله
+              کپی نمی‌شود.
+            </div>
+          </div>
+          <img class="shot" src="../report/assets/compression.png" alt="پنل فشرده‌سازی و بلوک JPEG" />
+        </div>
+      </section>
+
+      <section class="slide">
+        <p class="kicker">سنجه‌های کیفیت</p>
+        <h2>اعوجاج را اندازه بگیر، نه حدس بزن</h2>
+        <div class="metrics">
+          <div class="metric"><b>MSE</b><span>میانگین مربع خطا</span></div>
+          <div class="metric"><b>PSNR</b><span>۱۰·log₁₀(MAX²/MSE)</span></div>
+          <div class="metric"><b>SSIM</b><span>روشنایی، کنتراست، ساختار</span></div>
+          <div class="metric"><b>MS-SSIM</b><span>چندمقیاسی</span></div>
+        </div>
+        <div class="side">
+          <div>
+            <p>
+              PSNR به دامنهٔ پیکسل وابسته است؛ SSIM به ساختار محلی
+              نگاه می‌کند. نمایش هم‌زمان نقشهٔ SSIM و نقشهٔ خطا نشان
+              می‌دهد چرا یک عدد می‌تواند گمراه‌کننده باشد.
+            </p>
+            <p>
+              منحنی نرخ–اعوجاج با کیفیت‌های ۱۰، ۲۵، ۴۰، ۵۵، ۷۰ و
+              ۸۵ ساخته می‌شود تا هزینهٔ هر بیت اضافه دیده شود.
+            </p>
+          </div>
+          <img class="shot" src="../report/assets/metrics.png" alt="پنل سنجه‌های کیفیت" />
+        </div>
+      </section>
+
+      <section class="slide">
+        <p class="kicker">هوش مصنوعی</p>
+        <h2>نُه مدل سبک، CPU-only، آفلاین</h2>
+        <table>
+          <thead>
+            <tr><th>کار</th><th>مدل</th><th>مجوز</th><th>زمان CPU</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>ابرتفکیک</td><td>Real-ESRGAN x4</td><td>BSD-3-Clause</td><td class="ltr">0.1 s/tile</td></tr>
+            <tr><td>نوفه‌زدایی</td><td>SCUNet color</td><td>Apache-2.0</td><td class="ltr">0.45 s @128²</td></tr>
+            <tr><td>قطعه‌بندی تعاملی</td><td>MobileSAM</td><td>MIT</td><td class="ltr">0.76 s encode</td></tr>
+            <tr><td>عمق / طبقه‌بندی</td><td>Depth-Anything V2-S / MobileNetV4</td><td>Apache-2.0</td><td class="ltr">1.5 s / 0.2 s</td></tr>
+            <tr><td>تشخیص شیء</td><td>DETR ResNet-50</td><td>Apache-2.0</td><td class="ltr">2.3 s</td></tr>
+            <tr><td>OCR / کدک عصبی</td><td>RapidOCR / mbt2018-mean</td><td>Apache-2.0 / BSD-3-Clause-Clear</td><td class="ltr">2.6 s / 0.25 s</td></tr>
+          </tbody>
+        </table>
+        <div class="note">
+          ۲۵۳ MiB مجموع؛ revision ثابت و SHA-256؛ نشست تنبل و کش‌شده؛
+          نبود مدل → <code>503 model_unavailable</code>. خروجی مدل
+          «تخمین» برچسب می‌خورد.
+        </div>
+      </section>
+
+      <section class="slide">
+        <p class="kicker">آموزش و کیفیت زندگی</p>
+        <h2>از یک کلیک تا یک آزمایش کامل</h2>
+        <div class="side">
+          <div>
+            <ul class="bullets">
+              <li><strong>۱۴ برگهٔ آزمایش:</strong> هدف، چهار گام و برداشت؛ پیشرفت در مرورگر ذخیره می‌شود.</li>
+              <li><strong>مقایسه:</strong> تقسیم‌شده با خط‌بند و نمای باقی‌ماندهٔ چهاربرابر.</li>
+              <li><strong>اشتراک:</strong> دمو، ماژول، زبانه و پارامترها در URL؛ تصویر آپلودی هرگز.</li>
+              <li><strong>خط لوله:</strong> ۱۴ عمل، سقف ۱۲ گام، ورودی ۱۰۲۴ پیکسل، JSON معتبر و سنجهٔ هر گام.</li>
+              <li><strong>گزارش:</strong> PNG یا چاپ A4، کاملاً محلی.</li>
+            </ul>
+          </div>
+          <img class="shot" src="../report/assets/pipeline.png" alt="سازندهٔ خط لوله" />
+        </div>
+      </section>
+
+      <section class="slide">
+        <p class="kicker">شواهد آزمون</p>
+        <h2>ادعا بدون اجرا، ادعا نیست</h2>
+        <div class="metrics">
+          <div class="metric"><b>165</b><span>آزمون کتابخانهٔ پردازش تصویر</span></div>
+          <div class="metric"><b>10</b><span>آزمون وب (Vitest)</span></div>
+          <div class="metric"><b>42</b><span>آزمون API + ۴ skip</span></div>
+          <div class="metric"><b>12</b><span>آزمون ML دروازه‌دار</span></div>
+        </div>
+        <div class="columns two">
+          <div class="card">
+            <h3>لایه‌های دیگر</h3>
+            <p>
+              ۲ آزمون اسکریپت، ۲ مشخصهٔ Playwright، ۶ فیکسچر مرجع
+              NumPy با رواداری <code>1e-6</code>، و اجرای Docker با
+              سلامت <code>ok</code>.
+            </p>
+          </div>
+          <div class="card">
+            <h3>کارایی</h3>
+            <p>
+              بستهٔ اولیه: ۷۴۸٫۸ kB (۲۱۸٫۳ gzip) → ۳۶۸٫۶ kB
+              (۱۱۰٫۰ gzip) با تقسیم پنل‌ها و KaTeX. هشدار بستهٔ
+              بزرگ حذف شد.
+            </p>
+          </div>
+        </div>
+        <div class="note">
+          چهار آزمون API فقط به دلیل نبود <code>libOpenEXR</code> روی
+          macOS skip می‌شوند؛ در CI با نصب کتابخانه اجرا می‌شوند.
+        </div>
+      </section>
+
+      <section class="slide">
+        <p class="kicker">استقرار</p>
+        <h2>یک فرمان، یک نمونه، مرزهای روشن</h2>
+        <div class="flow">
+          <div class="step"><em>1</em>Compose build</div>
+          <div class="gap">←</div>
+          <div class="step"><em>2</em>دانلود مدل‌ها</div>
+          <div class="gap">←</div>
+          <div class="step"><em>3</em>بررسی health</div>
+          <div class="gap">←</div>
+          <div class="step"><em>4</em>TLS و DNS</div>
+        </div>
+        <ul class="bullets">
+          <li><strong>Caddy:</strong> SPA و پروکسی <code>/api/*</code> با پشتیبانی SSE.</li>
+          <li><strong>حجم‌ها:</strong> <code>negarlab-data</code> برای تصاویر و <code>negarlab-models</code> برای مدل‌ها.</li>
+          <li><strong>منابع:</strong> حداقل ۲ vCPU و ۴ GB؛ برای ML، ۸ GB توصیه می‌شود.</li>
+          <li><strong>مقیاس:</strong> رجیستری کار و فهرست تصویر درون‌فرایندی‌اند؛ تک‌نمونه به‌صورت طراحی‌شده.</li>
+        </ul>
+        <div class="note">
+          وضعیت: استقرار محلی روی پورت ۸۰۸۱ بررسی شد. میزبان عمومی
+          هنوز انتخاب نشده است؛ گام باقی‌مانده DNS/TLS روی میزبان
+          مالک است.
+        </div>
+      </section>
+
+      <section class="slide">
+        <p class="kicker">جمع‌بندی</p>
+        <h2>آزمایشگاه آمادهٔ کلاس است؛ انتشار عمومی منتظر میزبان.</h2>
+        <div class="columns">
+          <div class="card">
+            <h3>چه ساخته شد</h3>
+            <p>
+              نوزده حوزهٔ پردازش تصویر، ۱۴ ماژول آموزشی، گزارش و
+              خط لوله، رابط دوزبانه و نُه مدل سبک — با آزمون و
+              مستندات.
+            </p>
+          </div>
+          <div class="card">
+            <h3>چه محدود است</h3>
+            <p>
+              تک‌نمونه، وابسته به کدک‌های سیستمی، بازبینی فارسی
+              نیازمند مالک، و میزبان عمومی تعیین‌نشده.
+            </p>
+          </div>
+          <div class="card">
+            <h3>گام بعد</h3>
+            <p>
+              خواندن کاتالوگ فارسی توسط مالک، انتخاب میزبان،
+              TLS و انتشار. سپس صف مشترک برای چندنمونه‌ای شدن.
+            </p>
+          </div>
+        </div>
+        <div class="note">
+          نگارلب · GPL-3.0 · مستندات کامل در
+          <code>docs/</code> · همهٔ اعداد از اجرای همین مخزن.
+        </div>
+      </section>
+    </main>
+  </body>
+</html>

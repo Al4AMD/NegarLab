@@ -652,11 +652,11 @@ git commit -m "docs(I15): review persian copy and document w7 behavior"
 - Report: A4, RTL, Persian, 12 sections, at least 10 pages.
 - Slides: 16:9, RTL, Persian, 12 slides.
 
-- [ ] **Step 1: Write the capture script**
+- [x] **Step 1: Write the capture script**
 
 Mirror `AvaLab/docs/capture-report-assets.mjs`: `createRequire` from `apps/web/package.json`, use `@playwright/test` Chromium, start `pnpm --filter @negarlab/web preview --host 127.0.0.1 --port 4174 --strictPort`, wait for HTTP, set viewport 1440×900 and `deviceScaleFactor: 2`, force `lang=fa`, `dir=rtl`, dark theme, route mocks for health and models. Capture: shell/empty, I01 inspector, I04 Gaussian, I05 spectrum, I09 JPEG blocks, I10 metrics, I12 segmentation, I13 security, I14 AI panel with ready models (do not run inference), lab sheet, pipeline, report. Write PNGs to `docs/report/assets/`.
 
-- [ ] **Step 2: Write the report**
+- [x] **Step 2: Write the report**
 
 Use the spec and verified results, not invented numbers. Sections:
 1. Cover and abstract.
@@ -674,15 +674,15 @@ Use the spec and verified results, not invented numbers. Sections:
 
 Include the captured screenshots with captions and measured test counts from `docs/PROGRESS.md`. Use self-hosted Vazirmatn via the repo-relative `node_modules` path; use `direction: rtl`, Latin digits for formulas and measurements, and a print stylesheet with `@page`.
 
-- [ ] **Step 3: Write the slides**
+- [x] **Step 3: Write the slides**
 
 Twelve slides: title, problem, architecture, ingest/privacy, algorithms overview, compression, quality metrics, AI tools, education/QoL/pipeline, testing evidence, deployment, closing. Keep one idea per slide and at least 28 pt body text at 1280×720. Use the same screenshots.
 
-- [ ] **Step 4: Write the PDF builder**
+- [x] **Step 4: Write the PDF builder**
 
 Port the AvaLab builder: static server rooted at the repo, MIME map, `page.pdf({ printBackground: true, preferCSSPageSize: true })`, report A4 and slides 1280×720. Assert expected page counts (`report >= 10`, `slides === 12`), no horizontal overflow (`scrollWidth <= clientWidth + 1`), no clipped elements, and non-zero file sizes. Write to `docs/deliverables/`.
 
-- [ ] **Step 5: Build and verify**
+- [x] **Step 5: Build and verify**
 
 Run: `pnpm capture:docs && pnpm build:docs`
 Expected: both PDFs written; log shows page counts and sizes; zero console errors.
@@ -705,7 +705,7 @@ PY
 
 Record results in `docs/REPORT.md` and `docs/PROGRESS.md`.
 
-- [ ] **Step 6: Commit**
+- [x] **Step 6: Commit**
 
 ```bash
 git add docs package.json

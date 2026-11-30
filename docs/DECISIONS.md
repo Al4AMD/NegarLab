@@ -98,7 +98,7 @@ The LatentMux mbt2018-mean ONNX export provides encoder, hyper decoder, and deco
 
 ## D23 — Share links carry demo state and parameters only
 
-`copyShareLink` encodes `v`, language, theme, active tab, module, demo id, compare mode, and dock parameters in the URL. Uploaded images and ingested image ids never enter the link, and the codec drops values over the 16 KiB budget instead of truncating silently. Rationale: a share link must be safe to paste and must not leak a user's upload or a TTL-bound server id. Consequence: a recipient gets the same demo and controls, not the sender's uploaded pixels; they must load their own image.
+`copyShareLink` encodes `v`, language, theme, active tab, module, demo id, compare mode, and dock parameters in the URL. Uploaded images and ingested image ids never enter the link. Decoding rejects a link whose encoded state or payload exceeds 12,000 characters, and sanitizes depth, array length, key count, and blocked prototype keys; it never partially applies a malformed link. Rationale: a share link must be safe to paste and must not leak a user's upload or a TTL-bound server id. Consequence: a recipient gets the same demo and controls, not the sender's uploaded pixels; they must load their own image.
 
 ## D24 — Reports are rendered locally in the browser
 
