@@ -119,7 +119,8 @@
       "noise": "Noise",
       "wavelet": "Wavelet",
       "segment": "Segment",
-      "security": "Security"
+      "security": "Security",
+      "ai": "AI"
     },
     "reset": "Reset preview",
     "point": {
@@ -459,6 +460,53 @@
       "runNlm": "Denoise on server",
       "busy": "Running NLM…",
       "nlmFailed": "NLM failed. Is the API running?"
+    },
+    "ai": {
+      "tools": {
+        "superres": "Super-resolution",
+        "denoise": "Learned denoise",
+        "background": "Background",
+        "sam": "Click segment",
+        "depth": "Depth",
+        "classify": "Classify",
+        "detect": "Detect",
+        "ocr": "OCR",
+        "codec": "Neural codec"
+      },
+      "model": {
+        "checking": "Checking models…",
+        "missing": "Model files are missing.",
+        "hint": "Run pnpm models to download the ONNX files."
+      },
+      "run": "Run",
+      "cancel": "Cancel",
+      "running": "Running…",
+      "failed": "AI task failed.",
+      "sam": {
+        "positive": "Object",
+        "negative": "Background",
+        "clear": "Clear points",
+        "hint": "Click the image to add prompt points."
+      },
+      "step": "Quantization step",
+      "threshold": "Score threshold",
+      "labels": "Top labels",
+      "detections": "Detections",
+      "noDetections": "No objects above the threshold.",
+      "text": "Recognized text",
+      "noText": "No text found.",
+      "metrics": {
+        "bpp": "Bits per pixel",
+        "psnr": "PSNR",
+        "coverage": "Coverage",
+        "iou": "IoU"
+      },
+      "rd": "Rate–distortion",
+      "curve": {
+        "neural": "Neural",
+        "jpeg": "JPEG"
+      },
+      "note": "Runs on CPU through ONNX Runtime. Labels and boxes are model estimates."
     }
   },
   "transport": {
@@ -488,6 +536,7 @@
     "noise": "Noise adds a random term to every sample. Gaussian noise models sensor read noise, salt-and-pepper replaces isolated pixels, speckle is multiplicative, and Poisson noise follows photon counts. Restoration suppresses noise while keeping edges: median rejects outliers, bilateral weights neighbors by range, the local Wiener filter shrinks each pixel toward its neighborhood mean by the estimated noise variance, and deconvolution inverts a motion or defocus PSF. NLM compares whole patches and runs on the Python backend because it is too slow in the browser.",
     "wavelet": "The discrete wavelet transform splits each level into a lowpass approximation and highpass details along rows then columns, producing approximation, horizontal, vertical, and diagonal bands at half resolution. Haar uses two taps; Daubechies-2 uses four and is smoother. Soft thresholding shrinks small detail coefficients to zero, which denoises while keeping strong edges. Reconstruction reverses the filter bank and returns the image.",
     "segment": "Segmentation groups pixels that belong together. k-means minimizes the sum of squared distances from each pixel to its cluster center, so it finds compact color regions but needs a cluster count. Region growing floods from a seed while neighbors stay within a color tolerance, so it follows connected areas. Connected components label bright regions after a threshold. Hough lines vote for every edge pixel in a (ρ, θ) accumulator and keep peaks; Harris corners score the local structure tensor and keep non-maximum responses.",
-    "security": "Steganography hides a payload; watermarking embeds a mark meant to survive. LSB writes one bit per color channel below the visible precision and prefixes a 32-bit length header. The DCT watermark quantizes one mid-frequency coefficient per 8×8 block with QIM, so detection reads the parity back; it repeats each bit three times across RGB for robustness. Error level analysis recompresses at a known JPEG quality and shows the absolute difference: manipulated regions often recompress differently, but ELA is forensic evidence, not proof."
+    "security": "Steganography hides a payload; watermarking embeds a mark meant to survive. LSB writes one bit per color channel below the visible precision and prefixes a 32-bit length header. The DCT watermark quantizes one mid-frequency coefficient per 8×8 block with QIM, so detection reads the parity back; it repeats each bit three times across RGB for robustness. Error level analysis recompresses at a known JPEG quality and shows the absolute difference: manipulated regions often recompress differently, but ELA is forensic evidence, not proof.",
+    "ai": "A learned model maps an image to a task output using weights trained offline. Classification returns a probability for each class; detection adds boxes; segmentation returns a mask. Super-resolution and denoising reconstruct pixels, while the neural codec compresses a latent and estimates its rate from the entropy model. Every model here runs on CPU through ONNX Runtime."
   }
 }

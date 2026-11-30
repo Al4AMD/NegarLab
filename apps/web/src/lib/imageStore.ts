@@ -1,6 +1,7 @@
 import type { RgbaImage } from "@negarlab/ip";
 import { create } from "zustand";
 import { decodeImageBlob } from "./decodeImage";
+import { encodePng } from "./png";
 
 export const DEMO_IMAGES = [
   "zone-plate",
@@ -13,6 +14,7 @@ export type DemoName = (typeof DEMO_IMAGES)[number];
 
 interface ImageState {
   image: RgbaImage | null;
+  imageId: string | null;
   preview: RgbaImage | null;
   label: string | null;
   metadata: Record<string, unknown> | null;
@@ -23,6 +25,7 @@ interface ImageState {
   setPreview: (image: RgbaImage | null) => void;
   loadDemo: (name: DemoName) => Promise<void>;
   loadFile: (file: File) => Promise<void>;
+  ensureImageId: () => Promise<string | null>;
   clear: () => void;
 }
 
@@ -38,8 +41,9 @@ async function ingestFile(file: File): Promise<{ imageId: string; exif: Record<s
   return { imageId: summary.image_id, exif: summary.exif ?? {} };
 }
 
-export const useImageStore = create<ImageState>((set) => ({
+export const useImageStore = create<ImageState>((set, get) => ({
   image: null,
+  imageId: null,
   preview: null,
   label: null,
   metadata: null,
@@ -58,6 +62,7 @@ export const useImageStore = create<ImageState>((set) => ({
       const image = await decodeImageBlob(await response.blob());
       set({
         image,
+        imageId: null,
         preview: null,
         label: `${name}.png`,
         metadata: null,
@@ -78,6 +83,7 @@ export const useImageStore = create<ImageState>((set) => ({
       const image = await decodeImageBlob(await response.blob());
       set({
         image,
+        imageId,
         preview: null,
         label: file.name,
         metadata: { exif },
@@ -89,9 +95,23 @@ export const useImageStore = create<ImageState>((set) => ({
     }
   },
 
+  ensureImageId: async () => {
+    const { image, imageId } = get();
+    if (imageId) return imageId;
+    if (!image) return null;
+    const body = new FormData();
+    body.append("file", await encodePng(image), "image.png");
+    const response = await fetch("/api/v1/ingest", { method: "POST", body });
+    if (!response.ok) throw new Error("ingest_failed");
+    const nextId = ((await response.json()) as { image_id: string }).image_id;
+    set({ imageId: nextId });
+    return nextId;
+  },
+
   clear: () =>
     set({
       image: null,
+      imageId: null,
       preview: null,
       label: null,
       metadata: null,

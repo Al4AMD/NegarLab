@@ -3,6 +3,7 @@ import { useTranslation } from "react-i18next";
 import { useImageStore } from "../lib/imageStore";
 import { createIpWorker, type IpWorkerHandle } from "../lib/ipClient";
 import type { ImageAnalysis } from "../workers/ip.worker";
+import { AiPanel } from "./AiPanel";
 import { ColorPanel } from "./ColorPanel";
 import { CompressionPanel } from "./CompressionPanel";
 import { FrequencyPanel } from "./FrequencyPanel";
@@ -39,6 +40,7 @@ const TABS = [
   "wavelet",
   "segment",
   "security",
+  "ai",
 ] as const;
 type Tab = (typeof TABS)[number];
 
@@ -200,6 +202,7 @@ export function ParameterDock() {
       {tab === "wavelet" && <WaveletPanel />}
       {tab === "segment" && <SegmentationPanel />}
       {tab === "security" && <SecurityPanel />}
+      {tab === "ai" && <AiPanel />}
     </aside>
   );
 }

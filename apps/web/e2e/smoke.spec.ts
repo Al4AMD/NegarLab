@@ -14,6 +14,26 @@ test("bilingual shell, theme toggle, and worker system check", async ({ page }) 
       body: JSON.stringify({ status: "ok" }),
     }),
   );
+  await page.route("**/api/v1/ml/models", (route) =>
+    route.fulfill({
+      status: 200,
+      contentType: "application/json",
+      body: JSON.stringify({
+        models: [
+          {
+            task: "ml-superres",
+            name: "Real-ESRGAN x4",
+            ready: false,
+            bytes: 1,
+            license: "BSD-3-Clause",
+            source: "test",
+            missing: ["model.onnx"],
+            note: "",
+          },
+        ],
+      }),
+    }),
+  );
 
   await page.goto("/");
   const html = page.locator("html");
@@ -120,6 +140,14 @@ test("bilingual shell, theme toggle, and worker system check", async ({ page }) 
   await page.getByTestId("security-extract").click();
   await expect(page.getByTestId("security-extracted")).toContainText("negarlab");
   await page.getByTestId("security-reset").click();
+
+  await page.getByTestId("tab-ai").click();
+  await expect(page.getByTestId("ai-panel")).toBeVisible();
+  await expect(page.getByTestId("ai-model-missing")).toBeVisible();
+  await page.getByTestId("ai-sam").click();
+  await expect(page.getByTestId("ai-sam-canvas")).toBeVisible();
+  await page.getByTestId("ai-superres").click();
+  await expect(page.getByTestId("ai-run")).toBeDisabled();
 
   await page.getByRole("button", { name: "System check" }).click();
   const readout = page.getByTestId("stats-readout");

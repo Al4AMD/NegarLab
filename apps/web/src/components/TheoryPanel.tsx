@@ -17,7 +17,8 @@ export type TheoryTopic =
   | "noise"
   | "wavelet"
   | "segment"
-  | "security";
+  | "security"
+  | "ai";
 
 const FORMULAS: Record<TheoryTopic, string> = {
   inspect:
@@ -43,6 +44,7 @@ const FORMULAS: Record<TheoryTopic, string> = {
   segment: "\\arg\\min_{S}\\sum_{i=1}^{K}\\sum_{x\\in S_i}\\lVert x-\\mu_i\\rVert^2",
   security:
     "c'=\\operatorname{Q}\\!\\left(\\frac{c}{\\Delta}\\right)\\Delta,\\quad e(x,y)=\\left|f(x,y)-J_Q(f)(x,y)\\right|",
+  ai: "f_\\theta(x)\\approx y,\\quad \\hat y=\\arg\\max_k p_\\theta(k\\mid x),\\quad \\mathrm{PSNR}=10\\log_{10}\\frac{1}{\\mathrm{MSE}}",
   metrics:
     "\\mathrm{MSE}=\\tfrac{1}{3N}\\sum_i\\sum_c (x_{i,c}-y_{i,c})^2,\\quad \\mathrm{PSNR}=10\\log_{10}\\frac{255^2}{\\mathrm{MSE}},\\quad \\mathrm{SSIM}=\\frac{(2\\mu_x\\mu_y+C_1)(2\\sigma_{xy}+C_2)}{(\\mu_x^2+\\mu_y^2+C_1)(\\sigma_x^2+\\sigma_y^2+C_2)}",
 };
