@@ -91,3 +91,7 @@ OCR uses the `rapidocr` wheel (Apache-2.0), which bundles PP-OCRv6 small detecti
 ## D22 — Neural codec reports an estimated rate
 
 The LatentMux mbt2018-mean ONNX export provides encoder, hyper decoder, and decoder, but no entropy coder. `y` is quantized around the predicted mean with step `s`; the hyper decoder predicts Gaussian means and scales; the rate is the sum of `-log2 P(y_hat)` under that Gaussian (integrated over ±s/2, scales floored at 0.11) plus 8× the zlib-compressed size of `round(z)`. The decoded image is real; the rate is labelled estimated bpp. The panel compares steps 1, 2, 4, 8 against JPEG qualities 20–95. Rationale: a real decoder with an honest, explainable rate estimate without shipping an arithmetic coder. Consequence: the bpp is not a byte-exact bitstream size; a rANS coder is deferred.
+
+## D27 — Heavy dock panels and theory notes load lazily
+
+`AiPanel`, `SegmentationPanel`, `NoisePanel`, `CompressionPanel`, `WaveletPanel`, `PipelinePanel`, and the KaTeX theory notes are split with `React.lazy` behind a `Suspense` status fallback. Rationale: KaTeX and the ML/compression panels dominated the initial bundle but are not needed to load an image. Measured after the split: initial JS fell from 748.8 kB (218.3 kB gzip) to 368.6 kB (110.0 kB gzip), and the build no longer warns about a chunk over 500 kB. Consequence: the first open of a heavy tab fetches one extra chunk; a cold offline open without that chunk shows the loading status until the network returns.

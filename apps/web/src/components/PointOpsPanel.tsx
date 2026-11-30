@@ -4,7 +4,7 @@ import { useImageStore } from "../lib/imageStore";
 import { createIpWorker, type IpWorkerHandle } from "../lib/ipClient";
 import { useLabParam } from "../lib/labStore";
 import type { OpRequest } from "../workers/ip.worker";
-import { TheoryPanel } from "./TheoryPanel";
+import { Theory } from "./Theory";
 
 type OpKind = "none" | "negative" | "log" | "gamma" | "equalize" | "stretch" | "otsu" | "clahe";
 
@@ -183,7 +183,7 @@ export function PointOpsPanel() {
         {t("dock.reset")}
       </button>
 
-      <TheoryPanel topic="point" />
+      <Theory topic="point" />
     </section>
   );
 }

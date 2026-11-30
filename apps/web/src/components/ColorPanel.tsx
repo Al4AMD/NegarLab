@@ -4,7 +4,7 @@ import { useImageStore } from "../lib/imageStore";
 import { createIpWorker, type IpWorkerHandle } from "../lib/ipClient";
 import { useLabParam } from "../lib/labStore";
 import type { ColorRequest } from "../workers/ip.worker";
-import { TheoryPanel } from "./TheoryPanel";
+import { Theory } from "./Theory";
 
 type ColorMode = "space" | "subsample" | "colorblind" | "balance";
 
@@ -248,7 +248,7 @@ export function ColorPanel() {
         {t("dock.reset")}
       </button>
 
-      <TheoryPanel topic="color" />
+      <Theory topic="color" />
     </section>
   );
 }

@@ -5,7 +5,7 @@ import { useImageStore } from "../lib/imageStore";
 import { createIpWorker, type IpWorkerHandle } from "../lib/ipClient";
 import { useLabParam } from "../lib/labStore";
 import type { MorphologyRequest } from "../workers/ip.worker";
-import { TheoryPanel } from "./TheoryPanel";
+import { Theory } from "./Theory";
 
 const OPS: MorphologyOp[] = ["erode", "dilate", "open", "close", "gradient", "tophat", "blackhat"];
 const SHAPES: StructuringShape[] = ["rect", "ellipse", "cross"];
@@ -202,7 +202,7 @@ export function MorphologyPanel() {
         {t("dock.reset")}
       </button>
 
-      <TheoryPanel topic="morphology" />
+      <Theory topic="morphology" />
     </section>
   );
 }

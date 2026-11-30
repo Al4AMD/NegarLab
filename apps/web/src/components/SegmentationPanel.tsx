@@ -13,7 +13,7 @@ import { createIpWorker, type IpWorkerHandle } from "../lib/ipClient";
 import { useLabParam } from "../lib/labStore";
 import { runVision, type VisionRequest } from "../lib/vision";
 import type { SegmentRequest } from "../workers/ip.worker";
-import { TheoryPanel } from "./TheoryPanel";
+import { Theory } from "./Theory";
 
 type SegmentMode =
   | "kmeans"
@@ -582,7 +582,7 @@ export function SegmentationPanel() {
         {t("dock.reset")}
       </button>
 
-      <TheoryPanel topic="segment" />
+      <Theory topic="segment" />
     </section>
   );
 }

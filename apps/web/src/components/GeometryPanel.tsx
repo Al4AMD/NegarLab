@@ -5,7 +5,7 @@ import { useImageStore } from "../lib/imageStore";
 import { createIpWorker, type IpWorkerHandle } from "../lib/ipClient";
 import { useLabParam } from "../lib/labStore";
 import type { GeometryRequest } from "../workers/ip.worker";
-import { TheoryPanel } from "./TheoryPanel";
+import { Theory } from "./Theory";
 
 type GeometryMode = "transform" | "pyramid" | "blend";
 
@@ -319,7 +319,7 @@ export function GeometryPanel() {
         {t("dock.reset")}
       </button>
 
-      <TheoryPanel topic="geometry" />
+      <Theory topic="geometry" />
     </section>
   );
 }

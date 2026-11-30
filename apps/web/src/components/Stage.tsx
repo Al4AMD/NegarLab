@@ -82,10 +82,15 @@ export function Stage() {
 
   return (
     <main
+      id="stage"
+      tabIndex={-1}
       className="flex min-h-[46vh] flex-col items-center justify-center gap-4 border-edge p-4 lg:min-h-0 lg:p-8"
       aria-label={t("stage.aria")}
       data-testid="stage"
     >
+      <p role="status" aria-live="polite" className="sr-only">
+        {preview ? t("stage.previewReady") : ""}
+      </p>
       {image ? (
         <>
           {preview && (

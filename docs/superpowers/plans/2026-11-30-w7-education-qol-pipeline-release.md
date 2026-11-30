@@ -781,3 +781,9 @@ Open a PR to `main` titled `W7 — Education, quality of life, pipeline, and rel
 - **No placeholders:** each task names files, interfaces, tests, exact commands, and commit messages. Content authoring in Task 4/9 is bounded by tables and acceptance criteria rather than TBDs.
 - **Type consistency:** `Tab`, `ModuleId`, `SharedState`, `CompareMode`, `PipelineStage`, `PipelineResult` are defined once and reused. `useLabParam` is the only parameter API. `pipeline` is a tab, not a module.
 - **Known risk:** Task 2 touches every panel; execute it in two commits (point/spatial/frequency; remaining) if the diff becomes hard to review.
+
+---
+
+## Completion notes
+
+- Task 7 bundle: initial JS `748.8 kB (218.3 kB gzip)` → `368.6 kB (110.0 kB gzip)`; KaTeX moved to `TheoryPanel 261.7 kB`; no chunk-size warning. E2E runs 2 specs (main smoke + reduced-motion keyboard spec).

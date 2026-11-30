@@ -95,7 +95,8 @@
       "source": "Original image",
       "preview": "Processed image",
       "residualSummary": "Residual mean {mean} · max {max}"
-    }
+    },
+    "previewReady": "Preview updated."
   },
   "dock": {
     "title": "Parameters",
@@ -525,7 +526,8 @@
         "jpeg": "JPEG"
       },
       "note": "Runs on CPU through ONNX Runtime. Labels and boxes are model estimates."
-    }
+    },
+    "loadingModule": "Loading this tool…"
   },
   "transport": {
     "ready": "NegarLab foundation is ready",
@@ -780,5 +782,8 @@
       "canny": "Canny",
       "resize": "Resize"
     }
+  },
+  "a11y": {
+    "skip": "Skip to the image stage"
   }
 }

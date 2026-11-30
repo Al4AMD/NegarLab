@@ -4,7 +4,7 @@ import { useImageStore } from "../lib/imageStore";
 import { createIpWorker, type IpWorkerHandle } from "../lib/ipClient";
 import { useLabParam } from "../lib/labStore";
 import type { MetricsComparison, RateDistortionPoint } from "../workers/ip.worker";
-import { TheoryPanel } from "./TheoryPanel";
+import { Theory } from "./Theory";
 
 const RD_QUALITIES = [10, 25, 40, 55, 70, 85];
 
@@ -250,7 +250,7 @@ export function MetricsPanel() {
         </div>
       )}
 
-      <TheoryPanel topic="metrics" />
+      <Theory topic="metrics" />
     </section>
   );
 }

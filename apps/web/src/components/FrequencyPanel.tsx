@@ -6,7 +6,7 @@ import { createIpWorker, type IpWorkerHandle } from "../lib/ipClient";
 import { useLabParam } from "../lib/labStore";
 import type { SpectrumAnalysis } from "../workers/ip.worker";
 import { SpectrumView } from "./SpectrumView";
-import { TheoryPanel } from "./TheoryPanel";
+import { Theory } from "./Theory";
 
 const KINDS: FrequencyKind[] = ["low", "high", "band", "notch"];
 const FAMILIES: FrequencyFamily[] = ["ideal", "butterworth", "gaussian"];
@@ -285,7 +285,7 @@ export function FrequencyPanel() {
         </button>
       </div>
 
-      <TheoryPanel topic="frequency" />
+      <Theory topic="frequency" />
     </section>
   );
 }

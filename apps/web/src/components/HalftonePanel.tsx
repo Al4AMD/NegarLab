@@ -5,7 +5,7 @@ import { useImageStore } from "../lib/imageStore";
 import { createIpWorker, type IpWorkerHandle } from "../lib/ipClient";
 import { useLabParam } from "../lib/labStore";
 import type { HalftoneRequest } from "../workers/ip.worker";
-import { TheoryPanel } from "./TheoryPanel";
+import { Theory } from "./Theory";
 
 type HalftoneMode = "halftone" | "palette";
 
@@ -231,7 +231,7 @@ export function HalftonePanel() {
         {t("dock.reset")}
       </button>
 
-      <TheoryPanel topic="halftone" />
+      <Theory topic="halftone" />
     </section>
   );
 }

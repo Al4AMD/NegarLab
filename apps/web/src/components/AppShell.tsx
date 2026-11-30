@@ -112,6 +112,13 @@ export function AppShell({ theme, onToggleTheme }: AppShellProps) {
 
   return (
     <div className="flex min-h-dvh flex-col" data-app-shell>
+      <a
+        href="#stage"
+        data-testid="skip-link"
+        className="sr-only focus:not-sr-only focus:absolute focus:start-2 focus:top-2 focus:z-50 focus:rounded-sm focus:border focus:border-safelight focus:bg-panel focus:px-3 focus:py-2 focus:text-xs focus:text-chalk"
+      >
+        {t("a11y.skip")}
+      </a>
       <Header
         theme={theme}
         onToggleTheme={onToggleTheme}

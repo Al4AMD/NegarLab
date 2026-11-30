@@ -5,7 +5,7 @@ import { errorLevelAnalysis } from "../lib/ela";
 import { useImageStore } from "../lib/imageStore";
 import { createIpWorker, type IpWorkerHandle } from "../lib/ipClient";
 import { useLabParam } from "../lib/labStore";
-import { TheoryPanel } from "./TheoryPanel";
+import { Theory } from "./Theory";
 
 type SecurityMode = "lsb" | "dct" | "ela" | "exif";
 
@@ -317,7 +317,7 @@ export function SecurityPanel() {
         {t("dock.reset")}
       </button>
 
-      <TheoryPanel topic="security" />
+      <Theory topic="security" />
     </section>
   );
 }

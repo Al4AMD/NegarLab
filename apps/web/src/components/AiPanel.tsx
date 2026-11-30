@@ -13,7 +13,7 @@ import {
   type MlTask,
   runJob,
 } from "../lib/ml";
-import { TheoryPanel } from "./TheoryPanel";
+import { Theory } from "./Theory";
 
 const TOOLS: { task: MlTask; key: string }[] = [
   { task: "ml-superres", key: "superres" },
@@ -423,7 +423,7 @@ export function AiPanel() {
       )}
 
       <p className="text-[9px] leading-4 text-slate">{t("dock.ai.note")}</p>
-      <TheoryPanel topic="ai" />
+      <Theory topic="ai" />
     </section>
   );
 }

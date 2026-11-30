@@ -6,7 +6,7 @@ import { useImageStore } from "../lib/imageStore";
 import { createIpWorker, type IpWorkerHandle } from "../lib/ipClient";
 import { useLabParam } from "../lib/labStore";
 import { CodecSection } from "./CodecSection";
-import { TheoryPanel } from "./TheoryPanel";
+import { Theory } from "./Theory";
 
 const CHANNELS: JpegChannel[] = ["y", "cb", "cr"];
 const CELL_KEYS = Array.from({ length: 64 }, (_, index) => `cell-${index}`);
@@ -318,7 +318,7 @@ export function CompressionPanel() {
         {t("dock.reset")}
       </button>
 
-      <TheoryPanel topic="compression" />
+      <Theory topic="compression" />
     </section>
   );
 }

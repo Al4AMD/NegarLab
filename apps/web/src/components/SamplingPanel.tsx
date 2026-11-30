@@ -4,7 +4,7 @@ import { useImageStore } from "../lib/imageStore";
 import { createIpWorker, type IpWorkerHandle } from "../lib/ipClient";
 import { useLabParam } from "../lib/labStore";
 import type { OpRequest } from "../workers/ip.worker";
-import { TheoryPanel } from "./TheoryPanel";
+import { Theory } from "./Theory";
 
 export function SamplingPanel() {
   const { t } = useTranslation();
@@ -101,7 +101,7 @@ export function SamplingPanel() {
         {t("dock.reset")}
       </button>
 
-      <TheoryPanel topic="sampling" />
+      <Theory topic="sampling" />
     </section>
   );
 }

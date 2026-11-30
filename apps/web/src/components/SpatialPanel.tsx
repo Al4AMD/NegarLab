@@ -4,7 +4,7 @@ import { useImageStore } from "../lib/imageStore";
 import { createIpWorker, type IpWorkerHandle } from "../lib/ipClient";
 import { useLabParam } from "../lib/labStore";
 import type { SpatialRequest } from "../workers/ip.worker";
-import { TheoryPanel } from "./TheoryPanel";
+import { Theory } from "./Theory";
 
 type SpatialKind =
   | "none"
@@ -266,7 +266,7 @@ export function SpatialPanel() {
         {t("dock.reset")}
       </button>
 
-      <TheoryPanel topic="spatial" />
+      <Theory topic="spatial" />
     </section>
   );
 }

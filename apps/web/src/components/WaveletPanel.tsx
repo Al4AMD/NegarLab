@@ -4,7 +4,7 @@ import { useTranslation } from "react-i18next";
 import { useImageStore } from "../lib/imageStore";
 import { createIpWorker, type IpWorkerHandle } from "../lib/ipClient";
 import { useLabParam } from "../lib/labStore";
-import { TheoryPanel } from "./TheoryPanel";
+import { Theory } from "./Theory";
 
 type WaveletView = "reconstructed" | WaveletBandName;
 
@@ -222,7 +222,7 @@ export function WaveletPanel() {
         {t("dock.reset")}
       </button>
 
-      <TheoryPanel topic="wavelet" />
+      <Theory topic="wavelet" />
     </section>
   );
 }
