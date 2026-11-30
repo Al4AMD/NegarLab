@@ -191,5 +191,17 @@ test("bilingual shell, theme toggle, and worker system check", async ({ page }) 
   await page.keyboard.press("Escape");
   await expect(page.getByTestId("help-dialog")).toBeHidden();
 
+  await page.getByTestId("tab-point").click();
+  await page.getByTestId("op-equalize").click();
+  await expect(page.getByTestId("stage-preview")).toBeVisible();
+  await page.getByTestId("stage-compare-split").click();
+  await expect(page.getByTestId("compare-divider")).toBeVisible();
+  await page.getByTestId("compare-divider").press("ArrowLeft");
+  await expect(page.getByTestId("compare-divider")).toHaveAttribute("aria-valuenow", "48");
+  await page.getByTestId("stage-compare-residual").click();
+  await expect(page.getByTestId("stage-residual")).toBeVisible();
+  await page.getByTestId("stage-compare-off").click();
+  await expect(page.getByTestId("stage-residual")).toHaveCount(0);
+
   expect(errors).toEqual([]);
 });

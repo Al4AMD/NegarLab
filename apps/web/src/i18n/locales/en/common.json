@@ -82,6 +82,17 @@
     "errors": {
       "load": "Could not load the demo image.",
       "upload": "Upload failed. Is the backend available?"
+    },
+    "compare": {
+      "label": "Comparison mode",
+      "off": "Off",
+      "split": "Split",
+      "residual": "Residual",
+      "splitUnavailable": "Split needs equal dimensions",
+      "divider": "Comparison divider",
+      "source": "Original image",
+      "preview": "Processed image",
+      "residualSummary": "Residual mean {mean} · max {max}"
     }
   },
   "dock": {
