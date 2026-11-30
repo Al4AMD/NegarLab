@@ -6,12 +6,13 @@ interface DialogProps {
   onClose: () => void;
   children: ReactNode;
   testId?: string;
+  closeTestId?: string;
 }
 
 const FOCUSABLE =
   'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
 
-export function Dialog({ title, onClose, children, testId }: DialogProps) {
+export function Dialog({ title, onClose, children, testId, closeTestId }: DialogProps) {
   const { t } = useTranslation();
   const panelRef = useRef<HTMLDivElement>(null);
   const onCloseRef = useRef(onClose);
@@ -52,7 +53,10 @@ export function Dialog({ title, onClose, children, testId }: DialogProps) {
   }, []);
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-ink/80 p-4">
+    <div
+      data-dialog-overlay
+      className="fixed inset-0 z-50 flex items-center justify-center bg-ink/80 p-4"
+    >
       <div
         ref={panelRef}
         role="dialog"
@@ -69,6 +73,7 @@ export function Dialog({ title, onClose, children, testId }: DialogProps) {
             type="button"
             onClick={onClose}
             aria-label={t("dialog.close")}
+            data-testid={closeTestId}
             className="rounded-sm border border-edge px-2 py-0.5 text-xs text-slate transition-colors hover:text-chalk"
           >
             ✕

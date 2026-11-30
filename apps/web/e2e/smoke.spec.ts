@@ -218,5 +218,16 @@ test("bilingual shell, theme toggle, and worker system check", async ({ page }) 
   await page.getByTestId("stage-compare-off").click();
   await expect(page.getByTestId("stage-residual")).toHaveCount(0);
 
+  await page.getByTestId("report-open").click();
+  await expect(page.getByTestId("report-sheet")).toBeVisible();
+  await expect(page.getByTestId("report-sheet")).toContainText("Lab report");
+  await expect(page.getByTestId("report-sheet")).toContainText("NegarLab");
+  const download = page.waitForEvent("download");
+  await page.getByTestId("report-download").click();
+  expect((await download).suggestedFilename()).toBe("negarlab-report.png");
+  await expect(page.getByTestId("report-print")).toBeVisible();
+  await page.getByTestId("report-close").click();
+  await expect(page.getByTestId("report-sheet")).toHaveCount(0);
+
   expect(errors).toEqual([]);
 });

@@ -9,6 +9,7 @@ import { HelpDialog } from "./HelpDialog";
 import { LabSheet } from "./LabSheet";
 import { ModuleRail } from "./ModuleRail";
 import { ParameterDock } from "./ParameterDock";
+import { ReportDialog } from "./ReportDialog";
 import { Stage } from "./Stage";
 import { TransportBar } from "./TransportBar";
 
@@ -62,6 +63,7 @@ export function AppShell({ theme, onToggleTheme }: AppShellProps) {
   const { t, i18n } = useTranslation();
   const [helpOpen, setHelpOpen] = useState(false);
   const [labOpen, setLabOpen] = useState(false);
+  const [reportOpen, setReportOpen] = useState(false);
   const moduleId = useLabStore((state) => state.moduleId);
   const [status, setStatus] = useState("");
   const language = i18n.resolvedLanguage === "en" ? "en" : "fa";
@@ -115,6 +117,7 @@ export function AppShell({ theme, onToggleTheme }: AppShellProps) {
         onToggleTheme={onToggleTheme}
         onHelp={() => setHelpOpen(true)}
         onLab={() => setLabOpen(true)}
+        onReport={() => setReportOpen(true)}
       />
       <div className="grid min-h-0 flex-1 grid-cols-1 lg:grid-cols-[14rem_minmax(0,1fr)_18rem]">
         <ModuleRail />
@@ -125,6 +128,7 @@ export function AppShell({ theme, onToggleTheme }: AppShellProps) {
       <UrlSync theme={theme} />
       {helpOpen && <HelpDialog onClose={() => setHelpOpen(false)} />}
       {labOpen && <LabSheet moduleId={moduleId} onClose={() => setLabOpen(false)} />}
+      {reportOpen && <ReportDialog onClose={() => setReportOpen(false)} />}
       <span role="status" aria-live="polite" className="sr-only">
         {status}
       </span>

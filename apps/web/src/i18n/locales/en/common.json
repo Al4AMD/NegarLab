@@ -16,7 +16,8 @@
     "shareCopied": "Link copied",
     "shareFailed": "Copy failed",
     "help": "Keyboard shortcuts",
-    "lab": "Lab sheet"
+    "lab": "Lab sheet",
+    "report": "Report"
   },
   "rail": {
     "title": "Modules"
@@ -715,5 +716,19 @@
         "takeaway": "Models add priors that classical operators lack, but they need downloaded weights and CPU time."
       }
     }
+  },
+  "report": {
+    "title": "Lab report",
+    "result": "Result",
+    "original": "Original",
+    "params": "Parameters",
+    "noParams": "No parameters changed.",
+    "mean": "Mean",
+    "variance": "Variance",
+    "entropy": "Entropy",
+    "generated": "Generated locally in the browser",
+    "download": "Download PNG",
+    "print": "Print",
+    "failed": "Could not build the report."
   }
 }
