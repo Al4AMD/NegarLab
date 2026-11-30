@@ -719,7 +719,7 @@ git commit -m "docs: add persian report and slides"
 **Files:**
 - Modify: `docs/DEPLOYMENT.md`, `.env.example` (create if missing), `docs/PROGRESS.md`, `docs/plans/README.md`, this plan, `README.md`
 
-- [ ] **Step 1: Update deployment documentation**
+- [x] **Step 1: Update deployment documentation**
 
 Document:
 - model prefetch `docker compose run --rm api python scripts/download_models.py --all`;
@@ -731,7 +731,7 @@ Document:
 - backup/retention policy for `/data`;
 - exact public-host steps. If no host is provided, state that the deployment is verified locally and the remaining action is DNS/TLS on the owner's host.
 
-- [ ] **Step 2: Run the full verification matrix**
+- [x] **Step 2: Run the full verification matrix**
 
 ```sh
 pnpm check
@@ -747,7 +747,7 @@ pnpm build:docs
 
 Expected: all green; golden has no diff; ML tests pass with models present. Report any skipped check and why.
 
-- [ ] **Step 3: Docker verification**
+- [x] **Step 3: Docker verification**
 
 ```sh
 NEGARLAB_HTTP_PORT=8081 docker compose up -d --build
@@ -759,11 +759,11 @@ docker compose down
 
 Expected: health `ok`; every model ready after download; web serves the app. Keep the model volume.
 
-- [ ] **Step 4: Update status and plan checkboxes**
+- [x] **Step 4: Update status and plan checkboxes**
 
 Set W7 to Done in `docs/PROGRESS.md` only after the matrix is green. Add a dated log entry with test counts, build sizes, PDF page counts, and deviations. Mark every task here `[x]` and add completion notes. Update `docs/plans/README.md` with the W7 link and status.
 
-- [ ] **Step 5: Commit and open the phase PR**
+- [x] **Step 5: Commit and open the phase PR**
 
 ```bash
 git add -A
@@ -787,3 +787,6 @@ Open a PR to `main` titled `W7 — Education, quality of life, pipeline, and rel
 ## Completion notes
 
 - Task 7 bundle: initial JS `748.8 kB (218.3 kB gzip)` → `368.6 kB (110.0 kB gzip)`; KaTeX moved to `TheoryPanel 261.7 kB`; no chunk-size warning. E2E runs 2 specs (main smoke + reduced-motion keyboard spec).
+- Task 9 deliverables: report 14 A4 pages (594.96×841.92 pt), slides 12 pages (960×540 pt); both built by `pnpm build:docs` after `pnpm capture:docs`. Rendering stops on console/page/request errors, missing fonts or images, horizontal overflow, or clipped slides. Text extraction with pypdf confirms Persian content and measured values; PDF page counts are asserted in the builder.
+- Task 10 matrix: `pnpm check` (165 ip, 10 web, 2 node, 549 keys), API 42 passed + 4 skipped, ruff/mypy clean, golden no diff, gated ML 12 passed with models copied from the Docker volume, Playwright 2 specs, docs build green. Docker Compose on port 8081 built, prepared 9/9 models, and served the SPA with health `ok`; stack stopped and `negarlab-models` kept.
+- Deviation: no public hostname was supplied, so the deployment was verified locally and `docs/DEPLOYMENT.md` records DNS/TLS as the owner's remaining step. A4 report came out at 14 pages, above the 10-page minimum.

@@ -20,6 +20,9 @@ __pycache__/
 .mypy_cache/
 .ruff_cache/
 
+# Model weights (downloaded at deploy time, never committed)
+apps/api/models/
+
 # Test output
 playwright-report/
 test-results/

@@ -11,28 +11,28 @@ Living status log. Update after every task; keep claims verified.
 | W4 | I02 color spaces, I06 restoration, I07 morphology, I08 geometry, I11 color reduction/halftone | Done |
 | W5 | I09 real codecs + wavelets, I12 segmentation/features, I13 security | Done |
 | W6 | I14 AI tools | Done |
-| W7 | I15 education layer, I17 quality of life, polish and hardening | In progress |
+| W7 | I15 education layer, I17 quality of life, I18 pipeline, polish and release | Done |
 
 ## Next session
 
-**Start here:** W7 — I15 education layer, I17 quality of life, polish and hardening. Tasks 1–8 are complete; report/slides and release remain.
+W7 is complete. Remaining owner actions: native Persian review of the full
+catalog (`docs/I18N_REVIEW.md`) and a public host for DNS/TLS
+(`docs/DEPLOYMENT.md`). Do not start W8 work without the owner's direction.
 
-1. Pull, install, verify baseline: `git pull`, `pnpm install`, `pnpm check && pnpm test:api`.
-2. Read the spec section for I15/I17 (`docs/superpowers/specs/2026-11-23-negarlab-design.md` §5) and the W7 rows.
-3. Write the W7 plan, then execute tasks in order; record new decisions before deviating.
-4. Environment notes: `gh` is not installed (use the GitHub REST API); host port 8080 is occupied, so verify Docker on `NEGARLAB_HTTP_PORT=8081`.
-5. Model files are downloaded into `apps/api/models` (dev) or the `negarlab-models` volume (Docker) with `pnpm models --all`; ML tests need `NEGARLAB_RUN_ML_TESTS=1`.
 
 ## Log
 
-### 2026-11-30 — W7 (in progress)
+### 2026-11-30 — W7 (done)
 
 - Share links, module/tab wiring, URL-synced panel parameters, keyboard shortcuts and help dialog.
 - Split and residual comparison stage; guided lab sheets for I01–I14 with localStorage progress.
 - Local PNG report and A4 print export; typed 12-stage pipeline builder with JSON save/load and a 1024 px working cap.
 - Lazy-loaded heavy panels and KaTeX: initial JS 748.8 kB (218.3 gzip) → 368.6 kB (110.0 gzip), no chunk warning. Skip link, focus trap, live preview status, reduced-motion e2e.
 - Persian copy audit in `docs/I18N_REVIEW.md`; selected fixes applied. Native owner review still required.
-- Deliverables: 12 Persian dark-theme screenshots (`docs/report/assets`), an 18-page A4 report and 12 slides (`docs/deliverables`), built by `pnpm capture:docs && pnpm build:docs`. Sources and caveats in `docs/REPORT.md`.
+- Deliverables: 12 Persian dark-theme screenshots (`docs/report/assets`), a 14-page A4 report and 12 slides (`docs/deliverables`), built by `pnpm capture:docs && pnpm build:docs`. Sources and caveats in `docs/REPORT.md`.
+- Final matrix: `pnpm check` (165 ip, 10 web, 2 node tests; 549 i18n keys), API 42 passed + 4 skipped (missing `libOpenEXR` on macOS), ruff/mypy clean, golden regenerated with no diff, ML 12 passed with models copied from the Docker volume, Playwright 2 specs green, docs build reproducible.
+- Docker on `NEGARLAB_HTTP_PORT=8081`: image build, 9/9 models ready, health `ok`, SPA served. Stack stopped; `negarlab-models` volume kept.
+- Close-out: `docs/DEPLOYMENT.md` documents prefetch, volumes, sizing, SSE proxy rules, retention, and public-host steps. No public hostname was provided, so DNS/TLS remains with the owner.
 
 ### 2026-11-30 — W6
 

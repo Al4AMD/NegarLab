@@ -349,8 +349,18 @@ strong {
 }
 
 .figure {
-  margin: 4mm 0 5mm;
+  width: 88%;
+  margin: 4mm auto 5mm;
   break-inside: avoid;
+}
+
+.figure.small {
+  width: 64%;
+}
+
+.figure-row .figure {
+  width: 100%;
+  margin: 0;
 }
 
 .figure img {

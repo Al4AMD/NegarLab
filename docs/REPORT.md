@@ -32,9 +32,9 @@ clipped slides, then writes both PDFs with `page.pdf()`.
 Last build (2026-11-30):
 
 ```text
-report: 18 pages, 6393702 bytes -> docs/deliverables/negarlab-report-fa.pdf
+report: 14 pages, 5910021 bytes -> docs/deliverables/negarlab-report-fa.pdf
 slides: 12 pages, 1867331 bytes -> docs/deliverables/negarlab-slides-fa.pdf
-built report 18 pages / slides 12 pages in 4294 ms
+built report 14 pages / slides 12 pages in 4135 ms
 ```
 
 The report target is at least 10 A4 pages; the slide target is exactly 12
@@ -60,7 +60,7 @@ afterwards.
 
 Checked with pypdf on the build machine:
 
-- report 18 pages, A4 594.96×841.92 pt;
+- report 14 pages, A4 594.96×841.92 pt;
 - slides 12 pages, 960×540 pt (16:9);
 - extracted report and slide text contains Persian characters and the measured
   values (for example `25 MiB`, `64 MP`, `2048 px`, `165`, `42`);
