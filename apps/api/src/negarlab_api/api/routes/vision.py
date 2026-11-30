@@ -50,9 +50,7 @@ def features_hough_circles(
         or not min_radius <= max_radius <= 1000
     ):
         raise ApiError("invalid_parameters", 422, "Parameters are out of range")
-    return _png(
-        hough_circles(_prepare(file, settings), min_dist, param2, min_radius, max_radius)
-    )
+    return _png(hough_circles(_prepare(file, settings), min_dist, param2, min_radius, max_radius))
 
 
 @router.post("/features/template-match")
