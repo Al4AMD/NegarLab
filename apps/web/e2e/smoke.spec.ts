@@ -155,5 +155,17 @@ test("bilingual shell, theme toggle, and worker system check", async ({ page }) 
   await expect(readout).toContainText("Mean");
   await expect(readout).toContainText(/\d+\.\d{4}/);
 
+  const beforeModule = page.url();
+  await page.getByTestId("module-I04").click();
+  await expect(page.getByTestId("tab-spatial")).toHaveAttribute("aria-pressed", "true");
+  await expect(page).toHaveURL(/s=/);
+  await expect.poll(() => page.url()).not.toBe(beforeModule);
+  const shared = page.url();
+  await page.reload();
+  await expect(page.getByTestId("tab-spatial")).toHaveAttribute("aria-pressed", "true");
+  await expect(page.getByTestId("stage-image")).toBeVisible();
+  await page.goto(shared);
+  await expect(page.getByTestId("stage-image")).toBeVisible();
+
   expect(errors).toEqual([]);
 });

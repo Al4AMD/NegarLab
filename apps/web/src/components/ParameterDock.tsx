@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useImageStore } from "../lib/imageStore";
 import { createIpWorker, type IpWorkerHandle } from "../lib/ipClient";
+import { TABS, useLabStore } from "../lib/labStore";
 import type { ImageAnalysis } from "../workers/ip.worker";
 import { AiPanel } from "./AiPanel";
 import { ColorPanel } from "./ColorPanel";
@@ -24,25 +25,6 @@ import { WaveletPanel } from "./WaveletPanel";
 
 const CHANNELS = ["luma", "r", "g", "b"] as const;
 type Channel = (typeof CHANNELS)[number];
-const TABS = [
-  "inspect",
-  "point",
-  "sampling",
-  "spatial",
-  "frequency",
-  "compression",
-  "metrics",
-  "color",
-  "morphology",
-  "geometry",
-  "halftone",
-  "noise",
-  "wavelet",
-  "segment",
-  "security",
-  "ai",
-] as const;
-type Tab = (typeof TABS)[number];
 
 function channelIndex(channel: Channel): 0 | 1 | 2 {
   return channel === "r" ? 0 : channel === "g" ? 1 : 2;
@@ -53,7 +35,8 @@ export function ParameterDock() {
   const source = useImageStore((state) => state.image);
   const preview = useImageStore((state) => state.preview);
   const selected = useImageStore((state) => state.selected);
-  const [tab, setTab] = useState<Tab>("inspect");
+  const tab = useLabStore((state) => state.tab);
+  const setTab = useLabStore((state) => state.setTab);
   const image = preview ?? source;
   const [analysis, setAnalysis] = useState<ImageAnalysis | null>(null);
   const [channel, setChannel] = useState<Channel>("luma");

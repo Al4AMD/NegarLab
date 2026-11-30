@@ -11,7 +11,10 @@
       "checking": "در حال بررسی"
     },
     "themeLabel": "تغییر پوسته",
-    "languageLabel": "تغییر زبان"
+    "languageLabel": "تغییر زبان",
+    "share": "اشتراک",
+    "shareCopied": "پیوند کپی شد",
+    "shareFailed": "کپی ناموفق بود"
   },
   "rail": {
     "title": "ماژول‌ها"

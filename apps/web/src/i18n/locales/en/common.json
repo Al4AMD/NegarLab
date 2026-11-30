@@ -11,7 +11,10 @@
       "checking": "Checking"
     },
     "themeLabel": "Toggle theme",
-    "languageLabel": "Switch language"
+    "languageLabel": "Switch language",
+    "share": "Share",
+    "shareCopied": "Link copied",
+    "shareFailed": "Copy failed"
   },
   "rail": {
     "title": "Modules"

@@ -1,26 +1,10 @@
-import { useState } from "react";
 import { useTranslation } from "react-i18next";
-
-export const MODULE_IDS = [
-  "I01",
-  "I02",
-  "I03",
-  "I04",
-  "I05",
-  "I06",
-  "I07",
-  "I08",
-  "I09",
-  "I10",
-  "I11",
-  "I12",
-  "I13",
-  "I14",
-] as const;
+import { MODULE_IDS, useLabStore } from "../lib/labStore";
 
 export function ModuleRail() {
   const { t } = useTranslation();
-  const [active, setActive] = useState<string>(MODULE_IDS[0]);
+  const active = useLabStore((state) => state.moduleId);
+  const setModule = useLabStore((state) => state.setModule);
 
   return (
     <aside
@@ -38,7 +22,7 @@ export function ModuleRail() {
             <li key={id} className="shrink-0 lg:shrink">
               <button
                 type="button"
-                onClick={() => setActive(id)}
+                onClick={() => setModule(id)}
                 aria-current={isActive ? "true" : undefined}
                 data-testid={`module-${id}`}
                 className={`flex items-center gap-2 rounded-sm border-s-2 px-2 py-2 text-start text-xs transition-colors lg:w-full ${

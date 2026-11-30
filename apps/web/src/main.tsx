@@ -13,14 +13,24 @@ import "./styles/globals.css";
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 import App from "./App";
-import { initI18n } from "./i18n";
+import i18n, { applyLanguage, initI18n } from "./i18n";
+import { useLabStore } from "./lib/labStore";
+import { readShareState } from "./lib/urlState";
 
 const rootElement = document.getElementById("root");
 if (!rootElement) {
   throw new Error("Root element not found");
 }
 
-void initI18n().then(() => {
+void initI18n().then(async () => {
+  const shared = readShareState();
+  if (shared) {
+    useLabStore.getState().hydrate(shared);
+    if (i18n.resolvedLanguage !== shared.lang) {
+      applyLanguage(shared.lang);
+      await i18n.changeLanguage(shared.lang);
+    }
+  }
   createRoot(rootElement).render(
     <StrictMode>
       <App />
