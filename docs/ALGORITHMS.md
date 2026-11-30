@@ -118,6 +118,48 @@ The prepared RGBA PNG is converted to RGB because codec comparisons ignore alpha
 
 Watershed thresholds with Otsu, builds markers from the distance transform and dilated background, runs `cv2.watershed`, and paints boundaries red. Hough circles median-blur the gray image and run `HOUGH_GRADIENT`, drawing green circles and red centers. Template matching crops `size²` at `(x, y)`, runs `TM_CCOEFF_NORMED`, and draws the best rectangle. ORB detects and describes the source and a rotated/scaled copy, matches with `BFMatcher(NORM_HAMMING, crossCheck=True)`, and draws the top 50 matches on a side-by-side canvas. Tests assert PNG dimensions, parameter validation, and non-image rejection; exact detections are not asserted because OpenCV tuning varies by version.
 
-## Planned (W6)
+## W6 — ML inference (I14)
 
-ML inference (I14). Add the model, license, and test location when implemented.
+All models are ONNX files pinned by revision and SHA-256 (see `docs/MODELS.md`), loaded lazily through ONNX Runtime with two intra-op threads, and run inside jobs. Source images come from `Storage` by `image_id`; results are PNGs saved back through `Storage`. Inference runs in `asyncio.to_thread`; handlers call `job.check_cancelled()` between phases.
+
+### Super-resolution — `ml/tasks.py::MlService._superres_work`
+
+The export has a fixed 128×128 input and 512×512 output. The source is capped at 512 px, split into 128×128 tiles, and the last row/column is edge-padded. Each tile is converted to float `[0,1]`, transposed to NCHW, and run; the 4× outputs are stitched at `(4·top, 4·left)`. Output pixels are clipped and rounded. The snapshot reports `scale: 4` and `scaled` when the source exceeded the cap.
+
+### Learned denoising — `ml/tasks.py::MlService._denoise_work`
+
+SCUNet needs H and W divisible by 64 because its encoder downsamples three times and reshapes 8×8 windows. The worker edge-pads to a multiple of 64, runs `[1,3,H,W]` in `[0,1]`, and crops the result back to the working size.
+
+### Background removal — `ml/tasks.py::MlService._background_work`
+
+U2Netp takes 320×320 ImageNet-normalized RGB and returns a sigmoid saliency map. The first output channel is clipped to `[0,1]`, resized bilinearly to the source, and used as the alpha channel of an RGBA PNG. Coverage is the fraction of alpha > 127.
+
+### Interactive segmentation — `ml/tasks.py::MlService._sam_work`
+
+The MobileSAM encoder takes NHWC float `0..255` and returns a `[1,256,64,64]` embedding. The decoder takes the embedding, point coordinates scaled from source pixels to the working image, labels (1 = object, 0 = background), a zero 256×256 mask input, `has_mask_input=[0]`, and `orig_im_size`. Mask = `masks[0,0] > 0`; the result overlays the mask at 45% alpha in safelight red and reports coverage and predicted IoU. Encoder embeddings are cached per `(image_id, width, height)` in an LRU of 8 behind a lock, so repeated clicks only run the decoder.
+
+### Depth — `ml/tasks.py::MlService._depth_work`
+
+Depth-Anything-V2-Small takes 518×518 (a multiple of 14) ImageNet-normalized input and returns a relative inverse-depth map. The map is min–max normalized, colored with a polynomial turbo approximation, resized bicubically to the source, and reported with `relative: true`.
+
+### Classification — `ml/tasks.py::MlService._classify_work`
+
+The image is center-fitted to 224×224, ImageNet-normalized, and run through MobileNetV4. Softmax over 1000 logits; the top five labels come from `config.json` `id2label`.
+
+### Detection — `ml/tasks.py::MlService._detect_work`
+
+DETR resizes the shortest side to 800 and caps the longest side at 1333, then applies ImageNet normalization. Softmax over 92 logits gives class scores; class 91 is “no object” and is filtered along with scores below the threshold. Boxes are center/size normalized coordinates, converted to `x1,y1,x2,y2` in source pixels, sorted by score, capped at 20, drawn with labels, and returned as JSON.
+
+### OCR — `ml/ocr.py`
+
+RapidOCR 3.10 lazily builds one engine with `Global.log_level=error` and two intra-op threads. It returns polygon boxes, texts, and scores; the worker scales boxes back from the 1600 px working image and draws the polygons and labels.
+
+### Neural codec — `ml/neural_codec.py`
+
+The image is edge-padded to a multiple of 64 and passed to the encoder, which emits `y` and `z`. `z_hat = round(z)`; the hyper decoder predicts Gaussian scales and means; `y_hat = round((y−μ)/s)·s + μ`, so symbols are quantized in the mean-shifted domain used by CompressAI. Rate is `Σ −log2(Φ((y_hat+s/2−μ)/σ) − Φ((y_hat−s/2−μ)/σ))` with `σ ≥ 0.11`, plus `8·|zlib(z_hat int16)|` bits, divided by the source pixel count. The decoder reconstructs from `y_hat`; the result is cropped and compared with the source by PSNR. The job evaluates steps 1, 2, 4, 8 (plus the requested step) and a JPEG curve at qualities 20, 35, 50, 65, 80, 95. The reported bpp is an estimate; there is no arithmetic coder.
+
+### Tests
+
+- `apps/api/tests/test_ml.py`: model status, submit-time `503 model_unavailable`, parameter validation, job result/failure, pure helpers (DETR sizing, softmax, resize, turbo, rate estimate), downloader hash check.
+- Gated with `NEGARLAB_RUN_ML_TESTS=1` and model presence: every task end to end, 4× super-resolution dimensions, SAM coverage/IoU on a synthetic circle, OCR text, and codec rate/PSNR/curves.
+- Web: `apps/web/e2e/smoke.spec.ts` mocks `/api/v1/ml/models`, opens the AI tab, checks the missing-model notice and the SAM canvas, and keeps the zero-console-error assertion.

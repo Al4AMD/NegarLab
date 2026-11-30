@@ -75,3 +75,19 @@ JXL uses `cjxl`/`djxl`, HEIC uses `heif-enc` plus `heif-dec` (fallback `heif-con
 ## D18 — DCT watermark uses QIM on one coefficient
 
 The DCT watermark quantizes coefficient `(3,2)` in every 8×8 RGB block with `Δ = strength`, sets parity to the payload bit, and repeats each bit three times across channels and three block positions with majority voting. The payload is a 32-bit length header plus UTF-8 text. Rationale: simple to explain, deterministic to test, and robust enough to survive byte rounding. Consequence: capacity is small and the mark is not resistant to cropping or strong recompression; the theory note states this limit.
+
+## D19 — W6 runs ONNX Runtime only, with pinned files and SHA-256
+
+Every I14 model is an ONNX file loaded through `onnxruntime` on CPU with two intra-op threads and a cached session. Models are pinned by repository revision and SHA-256, stored under `NEGARLAB_MODEL_DIR`, and downloaded by `apps/api/scripts/download_models.py` (`pnpm models`). A missing file returns `503 model_unavailable` at job submit time. OCR uses `rapidocr==3.10.0` (PP-OCRv6 small, ONNX Runtime), not PyTorch. Rationale: one runtime, reproducible files, no training, no GPU requirement, and a clear deployment story. Consequence: no CompressAI/PyTorch path; the model set and sizes are recorded in `docs/MODELS.md`.
+
+## D20 — ML work uses the job registry and stores PNG results
+
+Every ML tool is a job (`ml-*`) submitted through `POST /api/v1/jobs` with `image_id` and task parameters. The registry gained handlers, validators, a result payload, an error code, and `check_cancelled`; handlers run inference in `asyncio.to_thread`. Results are PNGs saved through `Storage`; the snapshot returns `image_id`, dimensions, and task JSON. Progress and cancel use the existing polling/SSE endpoints. Working caps: 512 px for super-resolution, denoise, and the neural codec; 1024 px for SAM; 1600 px for OCR; 800/1333 for DETR. Rationale: one job path already covered by tests and UI. Consequence: the in-process registry still assumes one API process (see `compose.yaml`).
+
+## D21 — OCR is RapidOCR 3.10 with PP-OCRv6 small
+
+OCR uses the `rapidocr` wheel (Apache-2.0), which bundles PP-OCRv6 small detection, recognition, and classification ONNX models and runs them through ONNX Runtime. The engine is a lazy singleton with `Global.log_level=error`. The default models target Latin and Chinese; Persian OCR is not claimed. Rationale: no separate model download, a maintained pipeline, and no OpenCV GUI dependency. Consequence: `rapidocr` adds roughly 31.7 MB of models to the API image; replacing the models means re-verifying licenses and sizes.
+
+## D22 — Neural codec reports an estimated rate
+
+The LatentMux mbt2018-mean ONNX export provides encoder, hyper decoder, and decoder, but no entropy coder. `y` is quantized around the predicted mean with step `s`; the hyper decoder predicts Gaussian means and scales; the rate is the sum of `-log2 P(y_hat)` under that Gaussian (integrated over ±s/2, scales floored at 0.11) plus 8× the zlib-compressed size of `round(z)`. The decoded image is real; the rate is labelled estimated bpp. The panel compares steps 1, 2, 4, 8 against JPEG qualities 20–95. Rationale: a real decoder with an honest, explainable rate estimate without shipping an arithmetic coder. Consequence: the bpp is not a byte-exact bitstream size; a rANS coder is deferred.
