@@ -11,9 +11,10 @@ interface HeaderProps {
   theme: Theme;
   onToggleTheme: () => void;
   onHelp: () => void;
+  onLab: () => void;
 }
 
-export function Header({ theme, onToggleTheme, onHelp }: HeaderProps) {
+export function Header({ theme, onToggleTheme, onHelp, onLab }: HeaderProps) {
   const { t, i18n } = useTranslation();
   const [shared, setShared] = useState<"idle" | "copied" | "failed">("idle");
 
@@ -44,6 +45,16 @@ export function Header({ theme, onToggleTheme, onHelp }: HeaderProps) {
               ? t("header.shareFailed")
               : ""}
         </span>
+        <button
+          type="button"
+          onClick={onLab}
+          aria-label={t("header.lab")}
+          title={t("header.lab")}
+          data-testid="lab-open"
+          className="flex h-9 items-center rounded-sm border border-edge px-2 text-[11px] text-slate transition-colors hover:border-safelight hover:text-chalk"
+        >
+          {t("header.lab")}
+        </button>
         <button
           type="button"
           onClick={onHelp}

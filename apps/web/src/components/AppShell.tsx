@@ -6,6 +6,7 @@ import type { Theme } from "../lib/theme";
 import { copyShareLink, syncUrl } from "../lib/urlState";
 import { Header } from "./Header";
 import { HelpDialog } from "./HelpDialog";
+import { LabSheet } from "./LabSheet";
 import { ModuleRail } from "./ModuleRail";
 import { ParameterDock } from "./ParameterDock";
 import { Stage } from "./Stage";
@@ -60,6 +61,8 @@ interface AppShellProps {
 export function AppShell({ theme, onToggleTheme }: AppShellProps) {
   const { t, i18n } = useTranslation();
   const [helpOpen, setHelpOpen] = useState(false);
+  const [labOpen, setLabOpen] = useState(false);
+  const moduleId = useLabStore((state) => state.moduleId);
   const [status, setStatus] = useState("");
   const language = i18n.resolvedLanguage === "en" ? "en" : "fa";
 
@@ -96,6 +99,9 @@ export function AppShell({ theme, onToggleTheme }: AppShellProps) {
       } else if (event.key.toLowerCase() === "s") {
         event.preventDefault();
         void copy();
+      } else if (event.key.toLowerCase() === "l") {
+        event.preventDefault();
+        setLabOpen(true);
       }
     };
     window.addEventListener("keydown", onKeyDown);
@@ -104,7 +110,12 @@ export function AppShell({ theme, onToggleTheme }: AppShellProps) {
 
   return (
     <div className="flex min-h-dvh flex-col" data-app-shell>
-      <Header theme={theme} onToggleTheme={onToggleTheme} onHelp={() => setHelpOpen(true)} />
+      <Header
+        theme={theme}
+        onToggleTheme={onToggleTheme}
+        onHelp={() => setHelpOpen(true)}
+        onLab={() => setLabOpen(true)}
+      />
       <div className="grid min-h-0 flex-1 grid-cols-1 lg:grid-cols-[14rem_minmax(0,1fr)_18rem]">
         <ModuleRail />
         <Stage />
@@ -113,6 +124,7 @@ export function AppShell({ theme, onToggleTheme }: AppShellProps) {
       <TransportBar />
       <UrlSync theme={theme} />
       {helpOpen && <HelpDialog onClose={() => setHelpOpen(false)} />}
+      {labOpen && <LabSheet moduleId={moduleId} onClose={() => setLabOpen(false)} />}
       <span role="status" aria-live="polite" className="sr-only">
         {status}
       </span>

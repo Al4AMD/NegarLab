@@ -36,6 +36,10 @@ test("bilingual shell, theme toggle, and worker system check", async ({ page }) 
   );
 
   await page.goto("/");
+  const sharedState = () =>
+    JSON.parse(
+      Buffer.from(new URL(page.url()).searchParams.get("s") ?? "", "base64url").toString("utf8"),
+    ) as { tab: string; module: string; params?: Record<string, Record<string, unknown>> };
   const html = page.locator("html");
   await expect(html).toHaveAttribute("lang", "fa");
   await expect(html).toHaveAttribute("dir", "rtl");
@@ -158,11 +162,7 @@ test("bilingual shell, theme toggle, and worker system check", async ({ page }) 
   await page.getByTestId("module-I04").click();
   await expect(page.getByTestId("tab-spatial")).toHaveAttribute("aria-pressed", "true");
   await expect(page).toHaveURL(/s=/);
-  const readTab = () =>
-    JSON.parse(
-      Buffer.from(new URL(page.url()).searchParams.get("s") ?? "", "base64url").toString("utf8"),
-    ).tab;
-  await expect.poll(readTab).toBe("spatial");
+  await expect.poll(() => sharedState().tab).toBe("spatial");
   const shared = page.url();
   await page.reload();
   await expect(page.getByTestId("tab-spatial")).toHaveAttribute("aria-pressed", "true");
@@ -174,11 +174,7 @@ test("bilingual shell, theme toggle, and worker system check", async ({ page }) 
   await page.getByTestId("spatial-gaussian").click();
   const sigma = page.getByTestId("parameter-dock").locator('input[type="range"]').first();
   await sigma.fill("2");
-  const readSigma = () =>
-    JSON.parse(
-      Buffer.from(new URL(page.url()).searchParams.get("s") ?? "", "base64url").toString("utf8"),
-    ).params?.spatial?.sigma;
-  await expect.poll(readSigma).toBe(2);
+  await expect.poll(() => sharedState().params?.spatial?.sigma).toBe(2);
   await page.reload();
   await expect(page.getByTestId("spatial-gaussian")).toHaveAttribute("aria-pressed", "true");
   await expect(
@@ -190,6 +186,25 @@ test("bilingual shell, theme toggle, and worker system check", async ({ page }) 
   await expect(page.getByTestId("help-dialog")).toBeVisible();
   await page.keyboard.press("Escape");
   await expect(page.getByTestId("help-dialog")).toBeHidden();
+
+  await page.getByTestId("module-I01").click();
+  await expect.poll(() => sharedState().module).toBe("I01");
+  await page.getByTestId("lab-open").click();
+  await expect(page.getByTestId("lab-sheet")).toBeVisible();
+  await expect(page.getByTestId("lab-sheet")).toContainText("Resolution wedge");
+  await expect(page.getByTestId("lab-step-4")).toBeVisible();
+  await page.getByTestId("lab-step-2").check();
+  await page.reload();
+  await page.getByTestId("lab-open").click();
+  await expect(page.getByTestId("lab-step-2")).toBeChecked();
+  await page.getByTestId("lab-open-tool").click();
+  await expect(page.getByTestId("tab-inspect")).toHaveAttribute("aria-pressed", "true");
+
+  await page.getByTestId("module-I04").click();
+  await page.getByTestId("lab-open").click();
+  await expect(page.getByTestId("lab-sheet")).toContainText("Zone plate");
+  await page.getByTestId("lab-open-tool").click();
+  await expect(page.getByTestId("tab-spatial")).toHaveAttribute("aria-pressed", "true");
 
   await page.getByTestId("tab-point").click();
   await page.getByTestId("op-equalize").click();
