@@ -57,6 +57,18 @@ test("bilingual shell, theme toggle, and worker system check", async ({ page }) 
   await page.getByTestId("demo-zone-plate").click();
   await expect(page.getByTestId("stage-image")).toBeVisible();
   await expect(page.getByTestId("histogram-view")).toBeVisible();
+  const histogramBars = page.getByTestId("histogram-view").locator("svg rect");
+  await expect(histogramBars).toHaveCount(256);
+  await expect
+    .poll(() =>
+      histogramBars.evaluateAll((bars) =>
+        Math.max(...bars.map((bar) => bar.getBoundingClientRect().width)),
+      ),
+    )
+    .toBeGreaterThan(0.5);
+  const entropy = page.getByTestId("parameter-dock").locator("dl").first().locator("dd").nth(2);
+  await expect(entropy).toHaveText(/^\d+\.\d{4}$/);
+  const initialEntropy = await entropy.textContent();
   await page.getByTestId("stage-image").click({ position: { x: 120, y: 90 } });
   await expect(page.getByTestId("inspector-matrix")).toBeVisible();
 
@@ -69,6 +81,8 @@ test("bilingual shell, theme toggle, and worker system check", async ({ page }) 
   await page.getByTestId("tab-sampling").click();
   await page.getByTestId("bits-slider").fill("2");
   await expect(page.getByTestId("stage-preview")).toBeVisible();
+  await expect(entropy).not.toHaveText(initialEntropy ?? "");
+  expect(Number(await entropy.textContent())).toBeLessThanOrEqual(2);
   await page.getByTestId("sampling-reset").click();
 
   await page.getByTestId("tab-spatial").click();
