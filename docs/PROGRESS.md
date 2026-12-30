@@ -23,6 +23,13 @@ direction.
 
 ## Log
 
+### 2026-12-30 — Fix inspect histogram rendering
+
+- The inspect histogram rendered 256 `flex-1` bars with `gap-px` inside a ~255 px dock; the 255 gaps consumed the full row, so every bar had 0 px width.
+- `HistogramView` now renders 256 SVG bars in a `256×64` viewBox with `preserveAspectRatio="none"`; empty bins have zero height.
+- Entropy was verified against `planeStats` and updates on preview operations; no entropy defect was reproduced. E2E now asserts nonzero histogram bar width and that entropy changes after 2-bit quantization.
+- Verification: `pnpm check` (165 ip, 10 web, 2 node tests; 549 i18n keys), API 42 passed + 4 skipped, Playwright 2 specs, Docker rebuilt on `NEGARLAB_HTTP_PORT=8081`; live color-checker shows 256 bars (0.957 px each) with entropy 3.8195, updating to 4.1405 after equalization.
+
 ### 2026-11-30 — W7 (done)
 
 - Share links, module/tab wiring, URL-synced panel parameters, keyboard shortcuts and help dialog.
